@@ -1,4 +1,3 @@
-
 const HOMA = {
     name: "HOMA SYSTEM",
     version: "1.0.0",
