@@ -4,12 +4,12 @@ const HOMA = {
     status: "ONLINE",
 
     start() {
-        console.log("HOMA SYSTEM başladıldı.");
+        console.log("HOMA SYSTEM başlatıldı.");
 
         this.showStatus();
-        this.setTime();
+        this.updateClock();
 
-        setInterval(() => this.setTime(), 1000);
+        setInterval(() => this.updateClock(), 1000);
     },
 
     showStatus() {
@@ -20,16 +20,27 @@ const HOMA = {
         }
     },
 
-    setTime() {
+    updateClock() {
+        const now = new Date();
+
         const clock = document.getElementById("system-time");
+        const date = document.getElementById("system-date");
 
         if (clock) {
-            clock.textContent = new Date().toLocaleTimeString();
+            clock.textContent = now.toLocaleTimeString("tr-TR");
+        }
+
+        if (date) {
+            date.textContent = now.toLocaleDateString("tr-TR", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
         }
     },
 
     notify(message) {
-        alert("HOMA SYSTEM: " + message);
+        alert(this.name + ": " + message);
     }
 };
 
