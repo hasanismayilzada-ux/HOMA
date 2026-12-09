@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOMA SYSTEM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>HOMA SYSTEM</h1>
+        <p>Universal Digital System</p>
+    </header>
+
+    <div class="panel">
+        <h2>Sistem Statusu</h2>
+        <p id="system-status">Yüklənir...</p>
+    </div>
+
+    <div class="panel">
+        <h2>Sistem Saatı</h2>
+        <p id="system-time">--:--:--</p>
+    </div>
+
+    <div class="panel">
+        <h2>İdarəetmə</h2>
+        <button onclick="HOMA.notify('HOMA SYSTEM aktivdir!')">
+            SİSTEMİ YOXL A
+        </button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
