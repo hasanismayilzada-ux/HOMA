@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOMA SYSTEM</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#080d18;
+color:#fff;
+font-family:Arial,sans-serif;
+}
+header{
+padding:25px;
+background:#111b2d;
+border-bottom:1px solid #243650;
+}
+h1{color:#36d6ff;margin:0}
+main{padding:22px;max-width:700px;margin:auto}
+.card{
+background:#111b2d;
+padding:20px;
+border:1px solid #243650;
+border-radius:14px;
+margin:15px 0;
+}
+button{
+background:#087da8;
+color:white;
+border:0;
+padding:13px 20px;
+border-radius:8px;
+font-size:16px;
+}
+input{
+width:100%;
+padding:14px;
+background:#080d18;
+color:white;
+border:1px solid #36d6ff;
+border-radius:8px;
+margin:12px 0;
+}
+#status{color:#43e6a0}
+</style>
+</head>
+<body>
+<header>
+<h1>HOMA SYSTEM</h1>
+<p>Universal Digital Environment</p>
+</header>
+<main>
+<div class="card">
+<h2>İdarəetmə paneli</h2>
+<p id="status">Sistem hazırdır.</p>
+<button onclick="checkSystem()">Sistemi yoxla</button>
+</div>
+<div class="card">
+<h2>Cihaz məlumatları</h2>
+<p id="device"></p>
+<p id="date"></p>
+</div>
+<div class="card">
+<h2>HOMA Terminal</h2>
+<input id="command" placeholder="Əmr daxil et...">
+<button onclick="runCommand()">İcra et</button>
+<p id="output"></p>
+</div>
+</main>
+<script>
+function checkSystem(){
+document.getElementById("status").textContent="HOMA SYSTEM aktivdir!";
+}
+document.getElementById("device").textContent=
+"Cihaz: "+navigator.userAgent;
+document.getElementById("date").textContent=
+"Tarix: "+new Date().toLocaleString();
+function runCommand(){
+let c=document.getElementById("command").value;
+document.getElementById("output").textContent=
+c==="help"?"Əmrlər: help, status":"Naməlum əmr";
+}
+</script>
+</body>
+</html>
