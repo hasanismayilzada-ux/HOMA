@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,42 +7,45 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<div class="container">
-
     <header>
         <h1>HOMA SYSTEM</h1>
         <p>HASAN ISMAYILZADA</p>
-        <p>HOMA-NIN KURUCUSU</p>
-        <p>FOUNDER & CREATOR</p>
+        <span>HOMA'NIN KURUCUSU</span>
     </header>
 
-    <div class="panel">
-        <h2>HOMA SYSTEM</h2>
-        <p>Merkezi Sistem Durumu</p>
-        <p id="system-status">ONLINE</p>
-    </div>
+    <main>
+        <section class="panel">
+            <h2>SİSTEM DURUMU</h2>
+            <p id="system-status">BAĞLANIYOR...</p>
+        </section>
 
-    <div class="panel">
-        <h2>Sistem Saati</h2>
-        <p id="system-time">Yükleniyor...</p>
-    </div>
+        <section class="panel">
+            <h2>SİSTEM SAATİ</h2>
+            <p id="system-time">00:00:00</p>
+            <p id="system-date"></p>
+        </section>
 
-    <div class="panel">
-        <h2>Kurucu Mesajı</h2>
-        <p>HOMA, HASAN ISMAYILZADA tarafından kurulmuştur.</p>
-    </div>
+        <section class="panel">
+            <h2>HOMA KONTROL MERKEZİ</h2>
+            <p>Merhaba Hasan. HOMA SYSTEM'e hoş geldin.</p>
+            <button onclick="HOMA.notify('HOMA SYSTEM aktif!')">
+                SİSTEMİ TEST ET
+            </button>
+        </section>
 
-    <div class="panel">
-        <h2>Yönetim Paneli</h2>
-        <button onclick="HOMA.notify('HOMA SYSTEM aktifdir!')">
-            SİSTEMİ KONTROL ET
-        </button>
-    </div>
+        <section class="panel">
+            <h2>SİSTEM BİLGİLERİ</h2>
+            <p>Kurucu: HASAN ISMAYILZADA</p>
+            <p>Sürüm: 1.0.0</p>
+            <p>Platform: HOMA SYSTEM</p>
+        </section>
+    </main>
 
-</div>
+    <footer>
+        <p>HOMA SYSTEM © 2026</p>
+        <p>FOUNDER & CREATOR: HASAN ISMAYILZADA</p>
+    </footer>
 
-<script src="script.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
-
