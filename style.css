@@ -13,8 +13,7 @@
 
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(circle at 50% 0%, #12395c 0%, #050914 65%);
+    background: radial-gradient(circle at 50% 0%, #12395c 0%, #050914 65%);
     color: var(--text);
     font-family: Arial, sans-serif;
 }
@@ -24,8 +23,8 @@ header {
     padding: 55px 15px 40px;
     border-bottom: 1px solid #00e5ff55;
     margin-bottom: 30px;
-    background: #050914aa;
-    box-shadow: 0 5px 30px #00e5ff12;
+    background: #050914ee;
+    box-shadow: 0 5px 30px #00e5ff20;
 }
 
 header h1 {
