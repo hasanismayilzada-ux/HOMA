@@ -73,8 +73,6 @@ button.action:disabled{opacity:.5;cursor:wait}
 .profile-title{color:#d58aff;margin-bottom:10px}
 #profile-avatar-preview{display:none;width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid #c000ff;margin:15px auto;box-shadow:0 0 18px #a000ff66}
 #avatar-file{padding:10px}
-
-/* HOMA AI */
 .ai-panel{max-width:950px;margin:0 auto}
 .ai-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ai-heading h2{font-size:22px}
@@ -336,9 +334,8 @@ Son kontrol: <span id="last-check">--</span>
     </form>
 
     <p class="ai-note">
-        HOMA AI cavabları internet bağlantısı və server xidmətindən asılıdır.
-        Söhbət tarixçəsi bu brauzerdə istifadəçi hesabına görə saxlanılır.
-        Səs funksiyaları cihazın və brauzerin dəstəyindən asılıdır.
+        HOMA səs yazısını serverə göndərərək mətnə çevirir.
+        Səsli cavab cihazın mövcud səs imkanlarından istifadə edir.
     </p>
 </section>
 
@@ -716,11 +713,14 @@ function setHomaAIStatus(message,isError=false){
     status.style.color=isError?"#ff365e":"#c8b7dc";
 }
 
-/* HOMA VOICE SYSTEM */
+/* HOMA MULTI-DEVICE VOICE SYSTEM */
 
 let homaVoiceEnabled=true;
-let homaRecognition=null;
-let homaIsListening=false;
+let homaMediaRecorder=null;
+let homaAudioStream=null;
+let homaAudioChunks=[];
+let homaIsRecording=false;
+let homaIsTranscribing=false;
 
 function getHomaLanguage(){
     return document.getElementById("homa-language").value;
@@ -741,7 +741,7 @@ function speakHomaReply(message){
     if(!homaVoiceEnabled)return;
 
     if(!("speechSynthesis" in window)){
-        setHomaAIStatus("Bu brauzer səsli cavabı dəstəkləmir.",true);
+        setHomaAIStatus("Bu cihaz səsli cavabı dəstəkləmir.",true);
         return;
     }
 
@@ -756,92 +756,254 @@ function speakHomaReply(message){
     speech.volume=1;
 
     const voices=window.speechSynthesis.getVoices();
-
     const languagePrefix=language.split("-")[0];
 
     const matchingVoices=voices.filter(voice=>
         voice.lang.toLowerCase().startsWith(languagePrefix.toLowerCase())
     );
 
-    const femaleVoice=matchingVoices.find(voice=>
+    const preferredVoice=matchingVoices.find(voice=>
         /female|woman|zira|samantha|susan|sara|google.*female|microsoft.*zira|yelda/i.test(voice.name)
     );
 
-    if(femaleVoice){
-        speech.voice=femaleVoice;
+    if(preferredVoice){
+        speech.voice=preferredVoice;
     }else if(matchingVoices.length){
         speech.voice=matchingVoices[0];
     }
 
     speech.onerror=()=>{
-        setHomaAIStatus("Səsli cavab başladılmadı. Brauzer səs ayarlarını yoxla.",true);
+        setHomaAIStatus("Səsli cavab başladılmadı. Cihazın səs ayarlarını yoxla.",true);
     };
 
     window.speechSynthesis.speak(speech);
 }
 
-function startHomaListening(){
-    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+function stopHomaRecording(){
+    if(homaMediaRecorder && homaMediaRecorder.state==="recording"){
+        homaMediaRecorder.stop();
+    }
+}
 
-    if(!SpeechRecognition){
-        setHomaAIStatus("Bu brauzer mikrofonla nitqin tanınmasını dəstəkləmir. Mətnlə davam edə bilərsən.",true);
+function resetHomaMicButton(){
+    const button=document.getElementById("homa-mic");
+    button.classList.remove("listening");
+    button.textContent="🎤 DANIŞ";
+    button.disabled=false;
+    homaIsRecording=false;
+}
+
+async function startHomaListening(){
+    const micButton=document.getElementById("homa-mic");
+
+    if(homaIsTranscribing){
         return;
     }
 
-    if(homaIsListening){
-        if(homaRecognition)homaRecognition.stop();
+    if(homaIsRecording){
+        setHomaAIStatus("Səs yazısı dayandırılır...");
+        stopHomaRecording();
+        return;
+    }
+
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        setHomaAIStatus("Bu brauzer mikrofon girişini dəstəkləmir. Saytı HTTPS üzərindən aç.",true);
+        return;
+    }
+
+    if(!window.MediaRecorder){
+        setHomaAIStatus("Bu cihazda audio yazma funksiyası dəstəklənmir.",true);
         return;
     }
 
     stopHomaSpeech();
-
-    homaRecognition=new SpeechRecognition();
-    homaRecognition.lang=getHomaLanguage();
-    homaRecognition.continuous=false;
-    homaRecognition.interimResults=false;
-    homaRecognition.maxAlternatives=1;
-
-    const micButton=document.getElementById("homa-mic");
-
-    homaRecognition.onstart=()=>{
-        homaIsListening=true;
-        micButton.classList.add("listening");
-        micButton.textContent="🔴 DİNLƏYİR...";
-        setHomaAIStatus("HOMA səni dinləyir. İndi danış...");
-    };
-
-    homaRecognition.onresult=(event)=>{
-        const transcript=event.results[0][0].transcript;
-        const input=document.getElementById("homa-chat-input");
-
-        input.value=transcript;
-        setHomaAIStatus("Səs mətnə çevrildi. HOMA cavab hazırlayır...");
-
-        document.getElementById("homa-chat-form").requestSubmit();
-    };
-
-    homaRecognition.onerror=(event)=>{
-        let message="Mikrofon xətası: "+event.error;
-
-        if(event.error==="not-allowed"){
-            message="Mikrofon icazəsi verilməyib. Brauzer ayarlarından icazə ver.";
-        }else if(event.error==="no-speech"){
-            message="Səs eşidilmədi. Yenidən danış.";
-        }
-
-        setHomaAIStatus(message,true);
-    };
-
-    homaRecognition.onend=()=>{
-        homaIsListening=false;
-        micButton.classList.remove("listening");
-        micButton.textContent="🎤 DANIŞ";
-    };
+    micButton.disabled=true;
+    setHomaAIStatus("Mikrofon icazəsi gözlənilir...");
 
     try{
-        homaRecognition.start();
+        homaAudioStream=await navigator.mediaDevices.getUserMedia({
+            audio:{
+                echoCancellation:true,
+                noiseSuppression:true,
+                autoGainControl:true
+            }
+        });
+
+        const mimeOptions=[
+            "audio/mp4",
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/ogg;codecs=opus"
+        ];
+
+        let selectedMime="";
+
+        for(const mime of mimeOptions){
+            if(MediaRecorder.isTypeSupported(mime)){
+                selectedMime=mime;
+                break;
+            }
+        }
+
+        homaAudioChunks=[];
+
+        homaMediaRecorder=selectedMime
+            ?new MediaRecorder(homaAudioStream,{mimeType:selectedMime})
+            :new MediaRecorder(homaAudioStream);
+
+        homaMediaRecorder.ondataavailable=event=>{
+            if(event.data && event.data.size>0){
+                homaAudioChunks.push(event.data);
+            }
+        };
+
+        homaMediaRecorder.onerror=()=>{
+            setHomaAIStatus("Audio yazma zamanı xəta baş verdi.",true);
+            resetHomaMicButton();
+        };
+
+        homaMediaRecorder.onstop=async()=>{
+            const actualMime=homaMediaRecorder.mimeType || selectedMime || "audio/mp4";
+
+            const audioBlob=new Blob(homaAudioChunks,{
+                type:actualMime
+            });
+
+            if(homaAudioStream){
+                homaAudioStream.getTracks().forEach(track=>track.stop());
+                homaAudioStream=null;
+            }
+
+            resetHomaMicButton();
+
+            if(!audioBlob.size){
+                setHomaAIStatus("Səs yazısı boşdur. Yenidən danış.",true);
+                return;
+            }
+
+            await transcribeHomaAudio(audioBlob);
+        };
+
+        homaMediaRecorder.start();
+        homaIsRecording=true;
+
+        micButton.disabled=false;
+        micButton.classList.add("listening");
+        micButton.textContent="⏹ DAYANDIR";
+
+        setHomaAIStatus("HOMA səni dinləyir. Danışığını bitirəndə DAYANDIR düyməsinə bas.");
+
     }catch(error){
-        setHomaAIStatus("Mikrofon başlatma xətası: "+error.message,true);
+        if(homaAudioStream){
+            homaAudioStream.getTracks().forEach(track=>track.stop());
+            homaAudioStream=null;
+        }
+
+        resetHomaMicButton();
+
+        if(error.name==="NotAllowedError" || error.name==="PermissionDeniedError"){
+            setHomaAIStatus("Mikrofon icazəsi rədd edildi. Cihazın brauzer ayarlarından mikrofon icazəsini aç.",true);
+        }else if(error.name==="NotFoundError"){
+            setHomaAIStatus("Mikrofon tapılmadı.",true);
+        }else{
+            setHomaAIStatus("Mikrofon xətası: "+error.message,true);
+        }
+    }
+}
+
+function blobToBase64(blob){
+    return new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+
+        reader.onloadend=()=>{
+            const result=reader.result;
+
+            if(typeof result!=="string"){
+                reject(new Error("Audio çevrilə bilmədi."));
+                return;
+            }
+
+            const base64=result.split(",")[1];
+
+            if(!base64){
+                reject(new Error("Audio məlumatı boşdur."));
+                return;
+            }
+
+            resolve(base64);
+        };
+
+        reader.onerror=()=>{
+            reject(new Error("Audio faylı oxuna bilmədi."));
+        };
+
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function transcribeHomaAudio(audioBlob){
+    const micButton=document.getElementById("homa-mic");
+    const input=document.getElementById("homa-chat-input");
+
+    if(audioBlob.size>6*1024*1024){
+        setHomaAIStatus("Səs yazısı çox böyükdür. Daha qısa danış və yenidən yoxla.",true);
+        return;
+    }
+
+    homaIsTranscribing=true;
+    micButton.disabled=true;
+    micButton.textContent="⏳ EMAL EDİLİR...";
+
+    try{
+        setHomaAIStatus("Səs HOMA serverinə göndərilir. Danışıq mətnə çevrilir...");
+
+        const audioBase64=await blobToBase64(audioBlob);
+
+        const response=await fetch("/api/ai/transcribe",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                audio:audioBase64,
+                mimeType:audioBlob.type || "audio/mp4"
+            })
+        });
+
+        let result;
+
+        try{
+            result=await response.json();
+        }catch{
+            throw new Error("Serverdən düzgün cavab alınmadı.");
+        }
+
+        if(!response.ok || !result.success){
+            throw new Error(result.error || "Səs mətnə çevrilə bilmədi.");
+        }
+
+        const transcript=(result.transcript || "").trim();
+
+        if(!transcript){
+            setHomaAIStatus("Danışıq aşkar edilmədi. Bir az daha aydın danış və yenidən yoxla.",true);
+            return;
+        }
+
+        input.value=transcript;
+        setHomaAIStatus("Danışıq tanındı. HOMA cavab hazırlayır...");
+
+        document.getElementById("homa-chat-form").requestSubmit();
+
+    }catch(error){
+        console.error("HOMA səs tanıma xətası:",error);
+        setHomaAIStatus("Səs tanıma xətası: "+error.message,true);
+    }finally{
+        homaIsTranscribing=false;
+        micButton.disabled=false;
+
+        if(!homaIsRecording){
+            micButton.textContent="🎤 DANIŞ";
+        }
     }
 }
 
@@ -860,10 +1022,6 @@ document.getElementById("homa-voice").addEventListener("click",()=>{
 });
 
 document.getElementById("homa-language").addEventListener("change",()=>{
-    if(homaIsListening&&homaRecognition){
-        homaRecognition.stop();
-    }
-
     stopHomaSpeech();
     setHomaAIStatus("Danışıq dili dəyişdirildi.");
 });
