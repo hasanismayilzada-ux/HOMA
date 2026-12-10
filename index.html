@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#03020a">
 <title>HOMA SYSTEM | HASAN ISMAYILZADA</title>
-
 <style>
 :root{--purple:#a000ff;--light:#d99aff;--bg:#03020a;--panel:#090617;--green:#00ff91;--red:#ff365e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,7 +17,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 .brand h1{font-size:22px;letter-spacing:2px;color:#e4aaff;text-shadow:0 0 15px #a000ff}
 .brand p{font-size:11px;color:#c36bff;margin-top:8px;letter-spacing:2px}
 nav{padding-top:18px}
-nav button{display:block;width:100%;text-align:left;padding:14px 13px;margin:5px 0;border:1px solid transparent;background:transparent;color:#ddd0f4;font-size:15px;border-radius:8px;cursor:pointer}
+nav button{display:block;width:100%;text-align:left;padding:12px 13px;margin:4px 0;border:1px solid transparent;background:transparent;color:#ddd0f4;font-size:14px;border-radius:8px;cursor:pointer}
 nav button:hover,nav button.active{background:#6d00c933;border-color:#b000ff;color:white;box-shadow:0 0 18px #9d00ff66}
 .founder{margin-top:auto;text-align:center;border:1px solid #a000ff88;padding:18px 8px;color:#dca2ff;box-shadow:0 0 15px #a000ff22}
 .founder strong{display:block;font-size:17px}
@@ -93,11 +92,25 @@ button.action:disabled{opacity:.5;cursor:wait}
 .ai-note{color:#827493;font-size:11px;line-height:1.6;margin-top:12px}
 .ai-select{padding:12px;background:#160a25;color:white;border:1px solid #c000ff;border-radius:7px;min-width:170px;font-size:14px}
 .ai-mic.listening{background:#720020;border-color:#ff365e;box-shadow:0 0 15px #ff365e88}
+.studio{max-width:1000px;margin:auto}
+.studio p{color:#bba9d1;font-size:13px;line-height:1.8;margin:10px 0}
+.studio-box{background:#070510;border:1px solid #6633aa;border-radius:10px;padding:15px;margin-top:15px}
+.studio input,.studio select,.studio textarea{max-width:100%;padding:11px;background:#05030d;color:white;border:1px solid #8d00d9;border-radius:7px;margin:6px 4px 6px 0}
+.studio-preview{display:block;max-width:100%;max-height:420px;margin:15px auto;border-radius:8px}
+.studio-canvas{max-width:100%;height:auto;display:block;margin:15px auto;border:1px solid #6633aa;border-radius:8px}
+.studio label{display:inline-block;color:#dca2ff;font-size:13px;margin:8px 5px}
+.studio .action{margin:5px 4px}
+.studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:15px}
+.lab-card{background:#160a25;border:1px solid #8d00d955;padding:15px;border-radius:9px}
+.lab-card h3{color:#d58aff;font-size:15px;margin-bottom:8px}
+.lab-card p{font-size:12px}
+.lab-card button{width:100%;text-align:left}
+.lab-output{white-space:pre-wrap;overflow-wrap:anywhere;background:#05030d;border:1px solid #6633aa;border-radius:8px;padding:14px;margin-top:12px;color:#d8c9ec;font-size:13px;line-height:1.8}
+.range{width:100%;accent-color:#b000ff}
 @media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
 @media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}.ai-panel{padding:14px}}
 </style>
 </head>
-
 <body>
 <div class="layout">
 <aside class="sidebar">
@@ -106,20 +119,21 @@ button.action:disabled{opacity:.5;cursor:wait}
 <h1>HASAN<br>ISMAYILZADA</h1>
 <p>★ HOMA KURUCUSU ★</p>
 </div>
-
 <nav>
-<button class="active" onclick="showPage('home',this)">⌂ Ana Sayfa</button>
-<button onclick="showPage('system',this)">▣ Sistem</button>
-<button onclick="showPage('network',this)">◎ Şebeke</button>
-<button onclick="showPage('security',this)">⬡ Güvenlik</button>
-<button onclick="showPage('programs',this)">▦ Programlar</button>
-<button onclick="showPage('games',this)">🎮 Oyunlar</button>
-<button onclick="showPage('ai',this)">✧ HOMA AI</button>
-<button onclick="showPage('account',this)">♙ Hesabım</button>
-<button onclick="showPage('settings',this)">⚙ Parametreler</button>
-<button onclick="showPage('about',this)">ⓘ Hakkında</button>
+<button class="active" data-page="home" onclick="showPage('home',this)">⌂ Ana Sayfa</button>
+<button data-page="system" onclick="showPage('system',this)">▣ Sistem</button>
+<button data-page="network" onclick="showPage('network',this)">◎ Şebeke</button>
+<button data-page="security" onclick="showPage('security',this)">⬡ Güvenlik</button>
+<button data-page="programs" onclick="showPage('programs',this)">▦ Programlar</button>
+<button data-page="games" onclick="showPage('games',this)">🎮 Oyunlar</button>
+<button data-page="ai" onclick="showPage('ai',this)">✧ HOMA AI</button>
+<button data-page="image-studio" onclick="showPage('image-studio',this)">🎨 IMAGE STUDIO</button>
+<button data-page="video-studio" onclick="showPage('video-studio',this)">🎬 VIDEO STUDIO</button>
+<button data-page="cyber-lab" onclick="showPage('cyber-lab',this)">⌘ CYBER LAB</button>
+<button data-page="account" onclick="showPage('account',this)">♙ Hesabım</button>
+<button data-page="settings" onclick="showPage('settings',this)">⚙ Parametreler</button>
+<button data-page="about" onclick="showPage('about',this)">ⓘ Hakkında</button>
 </nav>
-
 <div class="founder">
 <strong>HOMA SYSTEM</strong>
 <small>by Hasan Ismayilzada</small>
@@ -137,12 +151,10 @@ button.action:disabled{opacity:.5;cursor:wait}
 <section id="home" class="page active">
 <div class="hero">
 <div class="panel hero-main">
-<div class="crown">♛</div>
-<h1>HOMA</h1>
+<div class="crown">♛</div><h1>HOMA</h1>
 <p>DAİMA DAHA GÜÇLÜ</p>
 <small>“Teknoloji Gücümüzdür.”<br>— HASAN ISMAYILZADA</small>
 </div>
-
 <div class="panel">
 <h2>▣ SİSTEM BİLGİLERİ</h2>
 <div class="metric">
@@ -150,13 +162,11 @@ button.action:disabled{opacity:.5;cursor:wait}
 <b>CORE</b> : HOMA SYSTEM<br>
 <b>STATUS</b> : <span id="system-status" class="green">BAĞLANIYOR</span><br>
 <b>VERSION</b> : <span id="homa-version">--</span><br><br>
-İşlem durumu
-<div class="bar"><i></i></div>
+İşlem durumu<div class="bar"><i></i></div>
 <span id="server-message">Server bağlantısı yoxlanılır...</span>
 </div>
 <div class="wave"><i style="height:20px"></i><i style="height:35px"></i><i style="height:48px"></i><i style="height:24px"></i><i style="height:40px"></i><i style="height:15px"></i><i style="height:32px"></i><i style="height:45px"></i><i style="height:22px"></i><i style="height:38px"></i></div>
 </div>
-
 <div class="panel clock">
 <h2>◷ GERÇEK ZAMAN</h2>
 <div class="time" id="clock">00:00:00</div>
@@ -164,27 +174,19 @@ button.action:disabled{opacity:.5;cursor:wait}
 <div class="crown">☾</div>
 </div>
 </div>
-
 <div class="bottom">
 <div class="panel">
 <h2>◎ ŞEBEKE DURUMU</h2>
-<div class="status">
-<b>Bağlantı:</b> <span id="network-status" class="green">Kontrol ediliyor</span><br>
-<b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br>
-<b>Platform:</b> <span id="platform">Web</span>
+<div class="status"><b>Bağlantı:</b> <span id="network-status" class="green">Kontrol ediliyor</span><br><b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br><b>Platform:</b> <span id="platform">Web</span></div>
 </div>
-</div>
-
 <div class="panel">
 <h2>✧ HOMA AI</h2>
 <div class="status"><span class="green">● Arayüz hazır</span><br>HOMA AI modülü</div>
 <div class="wave"><i style="height:20px"></i><i style="height:35px"></i><i style="height:45px"></i><i style="height:18px"></i><i style="height:40px"></i><i style="height:25px"></i><i style="height:48px"></i><i style="height:20px"></i></div>
-<button class="action" onclick="showPage('ai',document.querySelector('nav button:nth-child(7)'))">HOMA AI AÇ</button>
+<button class="action" onclick="showPage('ai')">HOMA AI AÇ</button>
 </div>
-
 <div class="panel">
-<h2>🌐 HOMA DÜNYASI</h2>
-<div class="map">◎</div>
+<h2>🌐 HOMA DÜNYASI</h2><div class="map">◎</div>
 <div class="status">Dijital dünya. Sınırsız teknoloji.</div>
 </div>
 </div>
@@ -194,1016 +196,601 @@ button.action:disabled{opacity:.5;cursor:wait}
 <div class="auth-box">
 <h2>♙ HOMA HESAP MERKEZİ</h2>
 <p>HOMA hesabını oluştur. Eyni hesabla iPhone, Android və kompüterdən daxil ola bilərsən.</p>
-
 <div id="auth-form">
 <label for="full-name">Ad Soyad</label>
 <input id="full-name" type="text" placeholder="Adın ve soyadın" autocomplete="name">
-
 <label for="register-username">Kullanıcı Adı</label>
 <input id="register-username" type="text" placeholder="Örn: hasan123" autocomplete="username">
-
 <label for="email">E-posta</label>
 <input id="email" type="email" placeholder="ornek@email.com" autocomplete="email">
-
 <label for="password">Şifre</label>
 <input id="password" type="password" placeholder="En az 6 karakter" autocomplete="new-password">
-
 <div class="auth-actions">
 <button class="action" onclick="registerUser()">KAYIT OL</button>
 <button class="action" onclick="loginUser()">GİRİŞ YAP</button>
 </div>
 </div>
-
 <div id="account-details">
 <strong>HESAP BİLGİLERİ</strong><br>
-E-posta: <span id="user-email"></span><br>
-Ad: <span id="user-name"></span><br>
-
+E-posta: <span id="user-email"></span><br>Ad: <span id="user-name"></span><br>
 <hr class="profile-divider">
 <h3 class="profile-title">PROFİLİMİ DÜZENLE</h3>
-
 <label for="profile-username">Kullanıcı adı</label>
 <input id="profile-username" type="text" placeholder="Örn: homa_user">
-
 <label for="profile-fullname">Ad Soyad</label>
 <input id="profile-fullname" type="text" placeholder="Adın ve soyadın">
-
 <label for="avatar-file">PROFİL FOTOĞRAFI SEÇ</label>
 <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp">
-
 <img id="profile-avatar-preview" alt="Profil fotoğrafı">
-
 <div id="avatar-message" class="auth-message"></div>
-
 <button class="action" id="avatar-upload-button" onclick="uploadAvatar()">FOTOĞRAFI YÜKLE</button>
-
 <button class="action" onclick="HOMA.saveProfile()">PROFİLİ KAYDET</button>
 <div id="profile-message" class="auth-message"></div>
-
 <hr class="profile-divider">
 <button class="action" onclick="logoutUser()">ÇIKIŞ YAP</button>
 </div>
-
 <div id="auth-message" class="auth-message">Supabase bağlantısı hazırlanıyor...</div>
 </div>
 </section>
 
 <section id="system" class="page panel">
-<h2>SİSTEM MERKEZİ</h2>
-<p>HOMA SYSTEM kontrol paneline hoş geldin.</p>
-<div class="server-info">
-Server: <span id="detail-server">Kontrol ediliyor</span><br>
-Durum: <span id="detail-status">Kontrol ediliyor</span><br>
-Sürüm: <span id="detail-version">--</span><br>
-Son kontrol: <span id="last-check">--</span>
-</div>
+<h2>SİSTEM MERKEZİ</h2><p>HOMA SYSTEM kontrol paneline hoş geldin.</p>
+<div class="server-info">Server: <span id="detail-server">Kontrol ediliyor</span><br>Durum: <span id="detail-status">Kontrol ediliyor</span><br>Sürüm: <span id="detail-version">--</span><br>Son kontrol: <span id="last-check">--</span></div>
 <button class="action" onclick="HOMA.checkServer()">SERVERİ YENİDEN KONTROL ET</button>
 </section>
-
 <section id="network" class="page panel">
-<h2>ŞEBEKE MERKEZİ</h2>
-<p>Bu bölüm ağ araçları için ayrılmıştır.</p>
+<h2>ŞEBEKE MERKEZİ</h2><p>Bu bölüm ağ araçları üçün ayrılmışdır.</p>
 <div class="server-info">İnternet bağlantısı: <span id="internet-status">Kontrol ediliyor</span></div>
 </section>
-
 <section id="security" class="page panel">
-<h2>GÜVENLİK MERKEZİ</h2>
-<p>HOMA güvenlik modülü.</p>
-<p class="status">Güvenlik araçları hazırlanıyor.</p>
+<h2>GÜVENLİK MERKEZİ</h2><p>HOMA təhlükəsizlik modulu.</p><p class="status">Təhlükəsizlik alətləri hazırlanır.</p>
 </section>
-
 <section id="programs" class="page panel"><h2>PROGRAMLAR</h2><p>HOMA program merkezi.</p></section>
 <section id="games" class="page panel"><h2>OYUNLAR</h2><p>HOMA oyun merkezi.</p></section>
 
 <section id="ai" class="page panel ai-panel">
-    <div class="ai-heading">
-        <h2>✧ HOMA AI</h2>
-        <span class="ai-badge">● HOMA AI ONLINE</span>
-    </div>
+<div class="ai-heading"><h2>✧ HOMA AI</h2><span class="ai-badge">● HOMA AI ONLINE</span></div>
+<p class="ai-description">HOMA şəxsi süni intellekt köməkçisidir. Azərbaycan, Türk və İngilis dillərində danışa bilər.</p>
+<div class="ai-actions" style="margin-bottom:14px;align-items:center">
+<select id="homa-language" class="ai-select" aria-label="Danışıq dili">
+<option value="az-AZ">🇦🇿 Azərbaycan dili</option>
+<option value="tr-TR">🇹🇷 Türkçe</option>
+<option value="en-US">🇬🇧 English</option>
+</select>
+<button type="button" class="action" id="homa-mic">🎤 DANIŞ</button>
+<button type="button" class="action" id="homa-voice">🔊 SƏS: AÇIQ</button>
+</div>
+<div class="ai-status" id="homa-ai-status">HOMA AI hazırdır. Mesajını gözləyir.</div>
+<div class="chat-messages" id="homa-chat-messages">
+<div class="chat-message ai"><strong>HOMA AI</strong>Salam! Mən HOMA. Sənə necə kömək edə bilərəm?</div>
+</div>
+<form class="ai-form" id="homa-chat-form">
+<textarea class="ai-input" id="homa-chat-input" placeholder="HOMA-ya mesajını yaz..." maxlength="10000" rows="3" required></textarea>
+<div class="ai-actions">
+<button type="submit" class="action" id="homa-chat-send">GÖNDƏR</button>
+<button type="button" class="action" id="homa-chat-clear">YENİ SÖHBƏT</button>
+</div>
+</form>
+<p class="ai-note">Səs yazısı serverə göndərilərək mətnə çevrilir. Səsli cavab cihazın imkanlarından istifadə edir.</p>
+</section>
 
-    <p class="ai-description">
-        HOMA şəxsi süni intellekt köməkçisidir.
-        Azərbaycan, Türk və İngilis dillərində danışa bilər.
-    </p>
+<!-- IMAGE STUDIO -->
+<section id="image-studio" class="page panel studio">
+<h2>🎨 HOMA IMAGE STUDIO</h2>
+<p>Şəkilini cihazından seç, filtrləri dəyişdir və redaktə olunmuş nəticəni yüklə. İşləmə brauzerdə, cihazında aparılır.</p>
+<div class="studio-box">
+<label>Şəkil seç:</label>
+<input type="file" id="image-file" accept="image/*">
+<div id="image-status" class="ai-status">Şəkil gözlənilir.</div>
+<canvas id="image-canvas" class="studio-canvas" style="display:none"></canvas>
+<div id="image-controls" style="display:none">
+<label>Parlaqlıq <span id="brightness-value">100%</span><input class="range" id="brightness" type="range" min="0" max="200" value="100"></label>
+<label>Kontrast <span id="contrast-value">100%</span><input class="range" id="contrast" type="range" min="0" max="200" value="100"></label>
+<label>Rəng <span id="saturation-value">100%</span><input class="range" id="saturation" type="range" min="0" max="200" value="100"></label>
+<label>Boz ton <input type="checkbox" id="grayscale"></label>
+<label>Sepiya <input type="checkbox" id="sepia"></label>
+<div>
+<button class="action" onclick="resetImageFilters()">SIFIRLA</button>
+<button class="action" onclick="downloadEditedImage()">ŞƏKLİ YÜKLƏ</button>
+</div>
+</div>
+</div>
+</section>
 
-    <div class="ai-actions" style="margin-bottom:14px;align-items:center">
-        <select id="homa-language" class="ai-select" aria-label="Danışıq dili">
-            <option value="az-AZ">🇦🇿 Azərbaycan dili</option>
-            <option value="tr-TR">🇹🇷 Türkçe</option>
-            <option value="en-US">🇬🇧 English</option>
-        </select>
+<!-- VIDEO STUDIO -->
+<section id="video-studio" class="page panel studio">
+<h2>🎬 HOMA VIDEO STUDIO</h2>
+<p>Videonu cihazından aç, önizləmə et və brauzerin dəstəklədiyi halda başlanğıc/son hissəni kəsərək yeni fayl yarat. Video serverə göndərilmir.</p>
+<div class="studio-box">
+<label>Video seç:</label>
+<input type="file" id="video-file" accept="video/*">
+<div id="video-status" class="ai-status">Video gözlənilir.</div>
+<video id="video-preview" class="studio-preview" controls playsinline style="display:none;width:100%;background:#000"></video>
+<div id="video-controls" style="display:none">
+<label>Başlanğıc (saniyə): <input id="video-start" type="number" min="0" step="0.1" value="0"></label>
+<label>Son (saniyə): <input id="video-end" type="number" min="0" step="0.1"></label>
+<p id="video-duration"></p>
+<button class="action" id="video-trim-button" onclick="trimVideo()">KƏSİLMİŞ VİDEONU YARAT</button>
+<a id="video-download" class="action" style="display:none;text-decoration:none" download="homa-edited-video.webm">VİDEONU YÜKLƏ</a>
+<p class="ai-note">Qeyd: Video kəsmə funksiyası yalnız MediaRecorder və video capture dəstəkləyən brauzerlərdə işləyir. iPhone Safari bunu dəstəkləməyə bilər.</p>
+</div>
+</div>
+</section>
 
-        <button type="button" class="action" id="homa-mic">
-            🎤 DANIŞ
-        </button>
-
-        <button type="button" class="action" id="homa-voice">
-            🔊 SƏS: AÇIQ
-        </button>
-    </div>
-
-    <div class="ai-status" id="homa-ai-status">
-        HOMA AI hazırdır. Mesajını gözləyir.
-    </div>
-
-    <div class="chat-messages" id="homa-chat-messages">
-        <div class="chat-message ai">
-            <strong>HOMA AI</strong>
-            Salam! Mən HOMA. Sənə necə kömək edə bilərəm?
-        </div>
-    </div>
-
-    <form class="ai-form" id="homa-chat-form">
-        <textarea
-            class="ai-input"
-            id="homa-chat-input"
-            placeholder="HOMA-ya mesajını yaz..."
-            maxlength="10000"
-            rows="3"
-            required></textarea>
-
-        <div class="ai-actions">
-            <button type="submit" class="action" id="homa-chat-send">
-                GÖNDƏR
-            </button>
-
-            <button type="button" class="action" id="homa-chat-clear">
-                YENİ SÖHBƏT
-            </button>
-        </div>
-    </form>
-
-    <p class="ai-note">
-        HOMA səs yazısını serverə göndərərək mətnə çevirir.
-        Səsli cavab cihazın mövcud səs imkanlarından istifadə edir.
-    </p>
+<!-- CYBER LAB -->
+<section id="cyber-lab" class="page panel studio">
+<h2>⌘ HOMA CYBER LAB</h2>
+<p>Qanuni və icazəli laboratoriya mühitində kibertəhlükəsizlik öyrən. Bu bölmə müdafiə, şəbəkə bilikləri və təhlükəsiz praktika üçündür.</p>
+<div class="studio-grid">
+<div class="lab-card"><h3>🐧 Linux əsasları</h3><p>Terminal, fayllar, qovluqlar və istifadəçi icazələri.</p><button class="action" onclick="showCyberLesson('linux')">DƏRSİ AÇ</button></div>
+<div class="lab-card"><h3>🌐 TCP/IP və DNS</h3><p>IP ünvanları, portlar, DNS və şəbəkə əlaqəsi.</p><button class="action" onclick="showCyberLesson('network')">DƏRSİ AÇ</button></div>
+<div class="lab-card"><h3>🛡️ Müdafiə və firewall</h3><p>Firewall, VPN, yeniləmə və hesab təhlükəsizliyi.</p><button class="action" onclick="showCyberLesson('defense')">DƏRSİ AÇ</button></div>
+<div class="lab-card"><h3>🔐 Şifrələmə</h3><p>Hash, şifrələmə və güclü parol anlayışları.</p><button class="action" onclick="showCyberLesson('crypto')">DƏRSİ AÇ</button></div>
+<div class="lab-card"><h3>🔎 Təhlükəsizlik yoxlaması</h3><p>Öz cihazında və icazəli laboratoriyada təhlükəsizlik yoxlamaları.</p><button class="action" onclick="showCyberLesson('audit')">DƏRSİ AÇ</button></div>
+<div class="lab-card"><h3>📚 Təhlükəsiz praktika</h3><p>CTF, test laboratoriyası və müdafiə ssenariləri.</p><button class="action" onclick="showCyberLesson('practice')">DƏRSİ AÇ</button></div>
+</div>
+<div class="studio-box">
+<h3 style="color:#d58aff">DƏRS MƏRKƏZİ</h3>
+<div id="cyber-output" class="lab-output">Dərs seç. HOMA CYBER LAB sənə mövzunu izah edəcək.</div>
+</div>
 </section>
 
 <section id="settings" class="page panel">
-<h2>PARAMETRELER</h2>
-<p>HOMA arayüz ayarları.</p>
+<h2>PARAMETRELER</h2><p>HOMA arayüz ayarları.</p>
 <button class="action" onclick="HOMA.checkServer()">SERVER BAĞLANTISINI KONTROL ET</button>
 </section>
-
 <section id="about" class="page panel">
-<h2>HASAN ISMAYILZADA</h2>
-<p>HOMA SYSTEM kurucusu.</p>
-<p>Teknoloji Gücümüzdür.</p>
+<h2>HASAN ISMAYILZADA</h2><p>HOMA SYSTEM kurucusu.</p><p>Teknoloji Gücümüzdür.</p>
 </section>
 
 <div class="footer">
-<span>HOMA SYSTEM © 2026</span>
-<span>GÜÇLÜ • SÜRATLİ • GÜVENLİ</span>
-<span>FOUNDER: HASAN ISMAYILZADA</span>
+<span>HOMA SYSTEM © 2026</span><span>GÜÇLÜ • SÜRATLİ • GÜVENLİ</span><span>FOUNDER: HASAN ISMAYILZADA</span>
 </div>
 </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/script.js"></script>
-
 <script>
 function showPage(id,button){
-    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-    const page=document.getElementById(id);
-    if(page)page.classList.add("active");
-
-    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-    if(button)button.classList.add("active");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(page)page.classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(button && button.dataset.page)button.classList.add("active");
 }
-
 document.getElementById("browser").textContent=/iPhone|iPad/.test(navigator.userAgent)?"iOS":/Android/.test(navigator.userAgent)?"Android":"Desktop";
 document.getElementById("platform").textContent=/iPhone|iPad/.test(navigator.userAgent)?"Apple":/Android/.test(navigator.userAgent)?"Android":"Computer";
 
 const SUPABASE_URL="https://dppkeqqfxlezzxjtwgkk.supabase.co";
 const SUPABASE_KEY="sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
-
 let homaSupabase=null;
 window.homaSupabase=null;
 window.homaCurrentUser=null;
 
 function authMessage(message,isError=false){
-    const box=document.getElementById("auth-message");
-    box.textContent=message;
-    box.style.color=isError?"#ff365e":"#00ff91";
+ const box=document.getElementById("auth-message");box.textContent=message;box.style.color=isError?"#ff365e":"#00ff91";
 }
-
 function profileMessage(message,isError=false){
-    const box=document.getElementById("profile-message");
-    if(!box)return;
-    box.textContent=message;
-    box.style.color=isError?"#ff365e":"#00ff91";
+ const box=document.getElementById("profile-message");if(!box)return;box.textContent=message;box.style.color=isError?"#ff365e":"#00ff91";
 }
-
 function avatarMessage(message,isError=false){
-    const box=document.getElementById("avatar-message");
-    if(!box)return;
-    box.textContent=message;
-    box.style.color=isError?"#ff365e":"#00ff91";
+ const box=document.getElementById("avatar-message");if(!box)return;box.textContent=message;box.style.color=isError?"#ff365e":"#00ff91";
 }
-
 function setAccount(user){
-    const previousUserId=window.homaCurrentUser?.id;
-    window.homaCurrentUser=user||null;
-
-    const details=document.getElementById("account-details");
-    const form=document.getElementById("auth-form");
-
-    if(user){
-        form.style.display="none";
-        details.style.display="block";
-        document.getElementById("user-email").textContent=user.email||"";
-        document.getElementById("user-name").textContent=user.user_metadata?.full_name||"—";
-
-        authMessage("HOMA hesabına uğurla daxil oldun.");
-
-        if(window.HOMA){
-            window.HOMA.loadProfile(user);
-        }
-
-        if(previousUserId!==user.id){
-            loadHomaChatHistory(user.id);
-        }
-    }else{
-        form.style.display="block";
-        details.style.display="none";
-
-        if(previousUserId){
-            homaChatHistory=[];
-            homaChatUserId=null;
-            renderHomaWelcome();
-        }
-    }
+ const previousUserId=window.homaCurrentUser?.id;
+ window.homaCurrentUser=user||null;
+ const details=document.getElementById("account-details");
+ const form=document.getElementById("auth-form");
+ if(user){
+  form.style.display="none";details.style.display="block";
+  document.getElementById("user-email").textContent=user.email||"";
+  document.getElementById("user-name").textContent=user.user_metadata?.full_name||"—";
+  authMessage("HOMA hesabına uğurla daxil oldun.");
+  if(window.HOMA)window.HOMA.loadProfile(user);
+  if(previousUserId!==user.id)loadHomaChatHistory(user.id);
+ }else{
+  form.style.display="block";details.style.display="none";
+  if(previousUserId){homaChatHistory=[];homaChatUserId=null;renderHomaWelcome();}
+ }
 }
-
 async function registerUser(){
-    if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
-
-    const name=document.getElementById("full-name").value.trim();
-    const username=document.getElementById("register-username").value.trim().toLowerCase();
-    const email=document.getElementById("email").value.trim();
-    const password=document.getElementById("password").value;
-
-    if(!name||!username||!email||!password)
-        return authMessage("Tüm alanları doldur.",true);
-
-    if(!/^[a-z0-9_]{3,20}$/.test(username))
-        return authMessage("Kullanıcı adı 3-20 karakter olmalı. İngilizce harf, rakam ve _ kullan.",true);
-
-    if(password.length<6)
-        return authMessage("Şifre en az 6 karakter olmalıdır.",true);
-
-    authMessage("Kullanıcı adı kontrol ediliyor...");
-
-    try{
-        const {data:existing,error:checkError}=await homaSupabase
-            .from("profiles")
-            .select("id")
-            .ilike("username",username)
-            .maybeSingle();
-
-        if(checkError)throw checkError;
-
-        if(existing)
-            return authMessage("Bu kullanıcı adı zaten kullanılıyor.",true);
-
-        authMessage("Hesap oluşturuluyor...");
-
-        const {data,error}=await homaSupabase.auth.signUp({
-            email,
-            password,
-            options:{
-                data:{
-                    full_name:name,
-                    username:username
-                }
-            }
-        });
-
-        if(error)throw error;
-
-        if(data.session){
-            const {error:profileError}=await homaSupabase
-                .from("profiles")
-                .upsert({
-                    id:data.user.id,
-                    username:username,
-                    full_name:name,
-                    updated_at:new Date().toISOString()
-                });
-
-            if(profileError)throw profileError;
-
-            setAccount(data.user);
-            authMessage("Hesabın oluşturuldu. Kullanıcı adın: @"+username);
-        }else{
-            authMessage("Kayıt oluşturuldu. E-postanı doğrula. Ardından giriş yap. Kullanıcı adın: @"+username);
-        }
-
-    }catch(error){
-        if(error.code==="23505"){
-            return authMessage("Bu kullanıcı adı zaten kullanılıyor. Başka bir ad seç.",true);
-        }
-        authMessage("Kayıt hatası: "+error.message,true);
-    }
+ if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
+ const name=document.getElementById("full-name").value.trim();
+ const username=document.getElementById("register-username").value.trim().toLowerCase();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!name||!username||!email||!password)return authMessage("Tüm alanları doldur.",true);
+ if(!/^[a-z0-9_]{3,20}$/.test(username))return authMessage("Kullanıcı adı 3-20 karakter olmalı. İngilizce harf, rakam ve _ kullan.",true);
+ if(password.length<6)return authMessage("Şifre en az 6 karakter olmalıdır.",true);
+ authMessage("Kullanıcı adı kontrol ediliyor...");
+ try{
+  const {data:existing,error:checkError}=await homaSupabase.from("profiles").select("id").ilike("username",username).maybeSingle();
+  if(checkError)throw checkError;
+  if(existing)return authMessage("Bu kullanıcı adı zaten kullanılıyor.",true);
+  authMessage("Hesap oluşturuluyor...");
+  const {data,error}=await homaSupabase.auth.signUp({email,password,options:{data:{full_name:name,username}}});
+  if(error)throw error;
+  if(data.session){
+   const {error:profileError}=await homaSupabase.from("profiles").upsert({id:data.user.id,username,full_name:name,updated_at:new Date().toISOString()});
+   if(profileError)throw profileError;
+   setAccount(data.user);authMessage("Hesabın oluşturuldu. Kullanıcı adın: @"+username);
+  }else authMessage("Kayıt oluşturuldu. E-postanı doğrula. Ardından giriş yap. Kullanıcı adın: @"+username);
+ }catch(error){
+  if(error.code==="23505")return authMessage("Bu kullanıcı adı zaten kullanılıyor. Başka bir ad seç.",true);
+  authMessage("Kayıt hatası: "+error.message,true);
+ }
 }
-
 async function loginUser(){
-    if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
-
-    const email=document.getElementById("email").value.trim();
-    const password=document.getElementById("password").value;
-
-    if(!email||!password)
-        return authMessage("E-posta ve şifreyi gir.",true);
-
-    authMessage("Giriş yoxlanılır...");
-
-    const {data,error}=await homaSupabase.auth.signInWithPassword({email,password});
-
-    if(error)return authMessage(error.message,true);
-
-    const user=data.user;
-    const username=user.user_metadata?.username;
-    const fullname=user.user_metadata?.full_name||"";
-
-    if(username){
-        const {error:profileError}=await homaSupabase
-            .from("profiles")
-            .upsert({
-                id:user.id,
-                username:username,
-                full_name:fullname,
-                updated_at:new Date().toISOString()
-            });
-
-        if(profileError){
-            if(profileError.code==="23505"){
-                return authMessage("Bu kullanıcı adı başka bir hesap tarafından kullanılıyor. Destek gerekiyor.",true);
-            }
-            return authMessage("Profil kaydetme hatası: "+profileError.message,true);
-        }
-    }
-
-    setAccount(user);
+ if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return authMessage("E-posta ve şifreyi gir.",true);
+ authMessage("Giriş yoxlanılır...");
+ const {data,error}=await homaSupabase.auth.signInWithPassword({email,password});
+ if(error)return authMessage(error.message,true);
+ const user=data.user,username=user.user_metadata?.username,fullname=user.user_metadata?.full_name||"";
+ if(username){
+  const {error:profileError}=await homaSupabase.from("profiles").upsert({id:user.id,username,full_name:fullname,updated_at:new Date().toISOString()});
+  if(profileError){
+   if(profileError.code==="23505")return authMessage("Bu kullanıcı adı başka bir hesap tarafından kullanılıyor. Destek gerekiyor.",true);
+   return authMessage("Profil kaydetme hatası: "+profileError.message,true);
+  }
+ }
+ setAccount(user);
 }
-
 async function logoutUser(){
-    const {error}=await homaSupabase.auth.signOut();
-    if(error)return authMessage(error.message,true);
-    setAccount(null);
-    authMessage("Hesabdan çıxış edildi.");
+ const {error}=await homaSupabase.auth.signOut();
+ if(error)return authMessage(error.message,true);
+ setAccount(null);authMessage("Hesabdan çıxış edildi.");
 }
-
 async function uploadAvatar(){
-    const user=window.homaCurrentUser;
-    const client=window.homaSupabase;
-    const fileInput=document.getElementById("avatar-file");
-    const button=document.getElementById("avatar-upload-button");
-    const file=fileInput.files[0];
-
-    if(!user||!client)return avatarMessage("Əvvəlcə hesabına giriş et.",true);
-    if(!file)return avatarMessage("Əvvəlcə qalereyadan şəkil seç.",true);
-
-    const allowed=["image/jpeg","image/png","image/webp"];
-    if(!allowed.includes(file.type))
-        return avatarMessage("Yalnız JPG, PNG və WEBP şəkilləri qəbul edilir.",true);
-
-    if(file.size>5*1024*1024)
-        return avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
-
-    button.disabled=true;
-    avatarMessage("Şəkil HOMA BULUT-a yüklənir...");
-
-    try{
-        const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-        const filePath=user.id+"/avatar."+extension;
-
-        const {error:uploadError}=await client.storage
-            .from("avatars")
-            .upload(filePath,file,{
-                upsert:true,
-                contentType:file.type,
-                cacheControl:"3600"
-            });
-
-        if(uploadError)throw uploadError;
-
-        const {data:urlData}=client.storage
-            .from("avatars")
-            .getPublicUrl(filePath);
-
-        const avatarUrl=urlData.publicUrl+"?v="+Date.now();
-
-        const {error:profileError}=await client
-            .from("profiles")
-            .upsert({
-                id:user.id,
-                avatar_url:avatarUrl,
-                updated_at:new Date().toISOString()
-            });
-
-        if(profileError)throw profileError;
-
-        const preview=document.getElementById("profile-avatar-preview");
-        preview.src=avatarUrl;
-        preview.style.display="block";
-
-        avatarMessage("Profil şəkli uğurla HOMA BULUT-a yükləndi.");
-
-    }catch(error){
-        avatarMessage("Yükləmə xətası: "+error.message,true);
-    }finally{
-        button.disabled=false;
-    }
+ const user=window.homaCurrentUser,client=window.homaSupabase;
+ const fileInput=document.getElementById("avatar-file"),button=document.getElementById("avatar-upload-button"),file=fileInput.files[0];
+ if(!user||!client)return avatarMessage("Əvvəlcə hesabına giriş et.",true);
+ if(!file)return avatarMessage("Əvvəlcə qalereyadan şəkil seç.",true);
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))return avatarMessage("Yalnız JPG, PNG və WEBP şəkilləri qəbul edilir.",true);
+ if(file.size>5*1024*1024)return avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
+ button.disabled=true;avatarMessage("Şəkil HOMA BULUT-a yüklənir...");
+ try{
+  const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const filePath=user.id+"/avatar."+extension;
+  const {error:uploadError}=await client.storage.from("avatars").upload(filePath,file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+  if(uploadError)throw uploadError;
+  const {data:urlData}=client.storage.from("avatars").getPublicUrl(filePath);
+  const avatarUrl=urlData.publicUrl+"?v="+Date.now();
+  const {error:profileError}=await client.from("profiles").upsert({id:user.id,avatar_url:avatarUrl,updated_at:new Date().toISOString()});
+  if(profileError)throw profileError;
+  const preview=document.getElementById("profile-avatar-preview");preview.src=avatarUrl;preview.style.display="block";
+  avatarMessage("Profil şəkli uğurla HOMA BULUT-a yükləndi.");
+ }catch(error){avatarMessage("Yükləmə xətası: "+error.message,true);}
+ finally{button.disabled=false;}
 }
 
 /* HOMA AI CHAT */
-
-let homaChatHistory=[];
-let homaChatUserId=null;
-
-function homaHistoryKey(userId){
-    return "homa_ai_history_"+userId;
-}
-
+let homaChatHistory=[],homaChatUserId=null;
+function homaHistoryKey(userId){return "homa_ai_history_"+userId;}
 function saveHomaChatHistory(){
-    if(!homaChatUserId)return;
-
-    try{
-        localStorage.setItem(
-            homaHistoryKey(homaChatUserId),
-            JSON.stringify(homaChatHistory.slice(-30))
-        );
-    }catch(error){
-        console.warn("HOMA chat history could not be saved.");
-    }
+ if(!homaChatUserId)return;
+ try{localStorage.setItem(homaHistoryKey(homaChatUserId),JSON.stringify(homaChatHistory.slice(-30)));}catch(error){}
 }
-
 function loadHomaChatHistory(userId){
-    homaChatUserId=userId;
-    homaChatHistory=[];
-
-    try{
-        const saved=localStorage.getItem(homaHistoryKey(userId));
-        if(saved){
-            const parsed=JSON.parse(saved);
-            if(Array.isArray(parsed)){
-                homaChatHistory=parsed.filter(item=>
-                    item &&
-                    ["user","model"].includes(item.role) &&
-                    typeof item.text==="string"
-                ).slice(-30);
-            }
-        }
-    }catch(error){
-        homaChatHistory=[];
-    }
-
-    renderHomaChat();
+ homaChatUserId=userId;homaChatHistory=[];
+ try{
+  const saved=localStorage.getItem(homaHistoryKey(userId));
+  if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))homaChatHistory=parsed.filter(item=>item&&["user","model"].includes(item.role)&&typeof item.text==="string").slice(-30);}
+ }catch(error){homaChatHistory=[];}
+ renderHomaChat();
 }
-
 function addHomaMessage(role,message){
-    const container=document.getElementById("homa-chat-messages");
-    const bubble=document.createElement("div");
-    bubble.className="chat-message "+(role==="user"?"user":"ai");
-
-    const label=document.createElement("strong");
-    label.textContent=role==="user"?"SƏN":"HOMA AI";
-
-    const content=document.createElement("div");
-    content.textContent=message;
-
-    bubble.appendChild(label);
-    bubble.appendChild(content);
-    container.appendChild(bubble);
-    container.scrollTop=container.scrollHeight;
+ const container=document.getElementById("homa-chat-messages"),bubble=document.createElement("div");
+ bubble.className="chat-message "+(role==="user"?"user":"ai");
+ const label=document.createElement("strong");label.textContent=role==="user"?"SƏN":"HOMA AI";
+ const content=document.createElement("div");content.textContent=message;
+ bubble.appendChild(label);bubble.appendChild(content);container.appendChild(bubble);container.scrollTop=container.scrollHeight;
 }
-
 function renderHomaWelcome(){
-    const container=document.getElementById("homa-chat-messages");
-    container.replaceChildren();
-
-    addHomaMessage(
-        "model",
-        "Salam! Mən HOMA. Sənə necə kömək edə bilərəm?"
-    );
+ const container=document.getElementById("homa-chat-messages");container.replaceChildren();
+ addHomaMessage("model","Salam! Mən HOMA. Sənə necə kömək edə bilərəm?");
 }
-
 function renderHomaChat(){
-    const container=document.getElementById("homa-chat-messages");
-    container.replaceChildren();
-
-    if(homaChatHistory.length===0){
-        renderHomaWelcome();
-        return;
-    }
-
-    homaChatHistory.forEach(item=>{
-        addHomaMessage(
-            item.role==="user"?"user":"model",
-            item.text
-        );
-    });
+ const container=document.getElementById("homa-chat-messages");container.replaceChildren();
+ if(!homaChatHistory.length)return renderHomaWelcome();
+ homaChatHistory.forEach(item=>addHomaMessage(item.role==="user"?"user":"model",item.text));
 }
-
 function setHomaAIStatus(message,isError=false){
-    const status=document.getElementById("homa-ai-status");
-    status.textContent=message;
-    status.style.color=isError?"#ff365e":"#c8b7dc";
+ const status=document.getElementById("homa-ai-status");status.textContent=message;status.style.color=isError?"#ff365e":"#c8b7dc";
 }
 
-/* HOMA MULTI-DEVICE VOICE SYSTEM */
-
-let homaVoiceEnabled=true;
-let homaMediaRecorder=null;
-let homaAudioStream=null;
-let homaAudioChunks=[];
-let homaIsRecording=false;
-let homaIsTranscribing=false;
-
-function getHomaLanguage(){
-    return document.getElementById("homa-language").value;
-}
-
-function updateVoiceButton(){
-    const button=document.getElementById("homa-voice");
-    button.textContent=homaVoiceEnabled?"🔊 SƏS: AÇIQ":"🔇 SƏS: BAĞLI";
-}
-
-function stopHomaSpeech(){
-    if("speechSynthesis" in window){
-        window.speechSynthesis.cancel();
-    }
-}
-
+/* VOICE */
+let homaVoiceEnabled=true,homaMediaRecorder=null,homaAudioStream=null,homaAudioChunks=[],homaIsRecording=false,homaIsTranscribing=false;
+function getHomaLanguage(){return document.getElementById("homa-language").value;}
+function updateVoiceButton(){document.getElementById("homa-voice").textContent=homaVoiceEnabled?"🔊 SƏS: AÇIQ":"🔇 SƏS: BAĞLI";}
+function stopHomaSpeech(){if("speechSynthesis" in window)window.speechSynthesis.cancel();}
 function speakHomaReply(message){
-    if(!homaVoiceEnabled)return;
-
-    if(!("speechSynthesis" in window)){
-        setHomaAIStatus("Bu cihaz səsli cavabı dəstəkləmir.",true);
-        return;
-    }
-
-    stopHomaSpeech();
-
-    const speech=new SpeechSynthesisUtterance(message);
-    const language=getHomaLanguage();
-
-    speech.lang=language;
-    speech.rate=1;
-    speech.pitch=1.08;
-    speech.volume=1;
-
-    const voices=window.speechSynthesis.getVoices();
-    const languagePrefix=language.split("-")[0];
-
-    const matchingVoices=voices.filter(voice=>
-        voice.lang.toLowerCase().startsWith(languagePrefix.toLowerCase())
-    );
-
-    const preferredVoice=matchingVoices.find(voice=>
-        /female|woman|zira|samantha|susan|sara|google.*female|microsoft.*zira|yelda/i.test(voice.name)
-    );
-
-    if(preferredVoice){
-        speech.voice=preferredVoice;
-    }else if(matchingVoices.length){
-        speech.voice=matchingVoices[0];
-    }
-
-    speech.onerror=()=>{
-        setHomaAIStatus("Səsli cavab başladılmadı. Cihazın səs ayarlarını yoxla.",true);
-    };
-
-    window.speechSynthesis.speak(speech);
+ if(!homaVoiceEnabled)return;
+ if(!("speechSynthesis" in window)){setHomaAIStatus("Bu cihaz səsli cavabı dəstəkləmir.",true);return;}
+ stopHomaSpeech();
+ const speech=new SpeechSynthesisUtterance(message),language=getHomaLanguage();
+ speech.lang=language;speech.rate=1;speech.pitch=1.08;speech.volume=1;
+ const voices=window.speechSynthesis.getVoices(),prefix=language.split("-")[0];
+ const matching=voices.filter(v=>v.lang.toLowerCase().startsWith(prefix.toLowerCase()));
+ const preferred=matching.find(v=>/female|woman|zira|samantha|susan|sara|google.*female|microsoft.*zira|yelda/i.test(v.name));
+ if(preferred)speech.voice=preferred;else if(matching.length)speech.voice=matching[0];
+ speech.onerror=()=>setHomaAIStatus("Səsli cavab başladılmadı. Cihazın səs ayarlarını yoxla.",true);
+ window.speechSynthesis.speak(speech);
 }
-
-function stopHomaRecording(){
-    if(homaMediaRecorder && homaMediaRecorder.state==="recording"){
-        homaMediaRecorder.stop();
-    }
-}
-
+function stopHomaRecording(){if(homaMediaRecorder&&homaMediaRecorder.state==="recording")homaMediaRecorder.stop();}
 function resetHomaMicButton(){
-    const button=document.getElementById("homa-mic");
-    button.classList.remove("listening");
-    button.textContent="🎤 DANIŞ";
-    button.disabled=false;
-    homaIsRecording=false;
+ const button=document.getElementById("homa-mic");button.classList.remove("listening");button.textContent="🎤 DANIŞ";button.disabled=false;homaIsRecording=false;
 }
-
 async function startHomaListening(){
-    const micButton=document.getElementById("homa-mic");
-
-    if(homaIsTranscribing){
-        return;
-    }
-
-    if(homaIsRecording){
-        setHomaAIStatus("Səs yazısı dayandırılır...");
-        stopHomaRecording();
-        return;
-    }
-
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-        setHomaAIStatus("Bu brauzer mikrofon girişini dəstəkləmir. Saytı HTTPS üzərindən aç.",true);
-        return;
-    }
-
-    if(!window.MediaRecorder){
-        setHomaAIStatus("Bu cihazda audio yazma funksiyası dəstəklənmir.",true);
-        return;
-    }
-
-    stopHomaSpeech();
-    micButton.disabled=true;
-    setHomaAIStatus("Mikrofon icazəsi gözlənilir...");
-
-    try{
-        homaAudioStream=await navigator.mediaDevices.getUserMedia({
-            audio:{
-                echoCancellation:true,
-                noiseSuppression:true,
-                autoGainControl:true
-            }
-        });
-
-        const mimeOptions=[
-            "audio/mp4",
-            "audio/webm;codecs=opus",
-            "audio/webm",
-            "audio/ogg;codecs=opus"
-        ];
-
-        let selectedMime="";
-
-        for(const mime of mimeOptions){
-            if(MediaRecorder.isTypeSupported(mime)){
-                selectedMime=mime;
-                break;
-            }
-        }
-
-        homaAudioChunks=[];
-
-        homaMediaRecorder=selectedMime
-            ?new MediaRecorder(homaAudioStream,{mimeType:selectedMime})
-            :new MediaRecorder(homaAudioStream);
-
-        homaMediaRecorder.ondataavailable=event=>{
-            if(event.data && event.data.size>0){
-                homaAudioChunks.push(event.data);
-            }
-        };
-
-        homaMediaRecorder.onerror=()=>{
-            setHomaAIStatus("Audio yazma zamanı xəta baş verdi.",true);
-            if(homaAudioStream){
-                homaAudioStream.getTracks().forEach(track=>track.stop());
-                homaAudioStream=null;
-            }
-            resetHomaMicButton();
-        };
-
-        homaMediaRecorder.onstop=async()=>{
-            const actualMime=homaMediaRecorder.mimeType || selectedMime || "audio/mp4";
-
-            const audioBlob=new Blob(homaAudioChunks,{
-                type:actualMime
-            });
-
-            if(homaAudioStream){
-                homaAudioStream.getTracks().forEach(track=>track.stop());
-                homaAudioStream=null;
-            }
-
-            resetHomaMicButton();
-
-            if(!audioBlob.size){
-                setHomaAIStatus("Səs yazısı boşdur. Yenidən danış.",true);
-                return;
-            }
-
-            await transcribeHomaAudio(audioBlob);
-        };
-
-        homaMediaRecorder.start();
-        homaIsRecording=true;
-
-        micButton.disabled=false;
-        micButton.classList.add("listening");
-        micButton.textContent="⏹ DAYANDIR";
-
-        setHomaAIStatus("HOMA səni dinləyir. Danışığını bitirəndə DAYANDIR düyməsinə bas.");
-
-    }catch(error){
-        if(homaAudioStream){
-            homaAudioStream.getTracks().forEach(track=>track.stop());
-            homaAudioStream=null;
-        }
-
-        resetHomaMicButton();
-
-        if(error.name==="NotAllowedError" || error.name==="PermissionDeniedError"){
-            setHomaAIStatus("Mikrofon icazəsi rədd edildi. Cihazın brauzer ayarlarından mikrofon icazəsini aç.",true);
-        }else if(error.name==="NotFoundError"){
-            setHomaAIStatus("Mikrofon tapılmadı.",true);
-        }else{
-            setHomaAIStatus("Mikrofon xətası: "+error.message,true);
-        }
-    }
+ const micButton=document.getElementById("homa-mic");
+ if(homaIsTranscribing)return;
+ if(homaIsRecording){setHomaAIStatus("Səs yazısı dayandırılır...");stopHomaRecording();return;}
+ if(!navigator.mediaDevices?.getUserMedia)return setHomaAIStatus("Bu brauzer mikrofon girişini dəstəkləmir. HTTPS istifadə et.",true);
+ if(!window.MediaRecorder)return setHomaAIStatus("Bu cihazda audio yazma dəstəklənmir.",true);
+ stopHomaSpeech();micButton.disabled=true;setHomaAIStatus("Mikrofon icazəsi gözlənilir...");
+ try{
+  homaAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mimeOptions=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"];
+  let selectedMime=mimeOptions.find(m=>MediaRecorder.isTypeSupported(m))||"";
+  homaAudioChunks=[];
+  homaMediaRecorder=selectedMime?new MediaRecorder(homaAudioStream,{mimeType:selectedMime}):new MediaRecorder(homaAudioStream);
+  homaMediaRecorder.ondataavailable=e=>{if(e.data?.size)homaAudioChunks.push(e.data);};
+  homaMediaRecorder.onerror=()=>{
+   setHomaAIStatus("Audio yazma zamanı xəta baş verdi.",true);
+   if(homaAudioStream)homaAudioStream.getTracks().forEach(t=>t.stop());
+   homaAudioStream=null;resetHomaMicButton();
+  };
+  homaMediaRecorder.onstop=async()=>{
+   const blob=new Blob(homaAudioChunks,{type:homaMediaRecorder.mimeType||selectedMime||"audio/mp4"});
+   if(homaAudioStream)homaAudioStream.getTracks().forEach(t=>t.stop());
+   homaAudioStream=null;resetHomaMicButton();
+   if(!blob.size)return setHomaAIStatus("Səs yazısı boşdur. Yenidən danış.",true);
+   await transcribeHomaAudio(blob);
+  };
+  homaMediaRecorder.start();homaIsRecording=true;micButton.disabled=false;micButton.classList.add("listening");micButton.textContent="⏹ DAYANDIR";
+  setHomaAIStatus("HOMA səni dinləyir. Bitirəndə DAYANDIR düyməsinə bas.");
+ }catch(error){
+  if(homaAudioStream)homaAudioStream.getTracks().forEach(t=>t.stop());
+  homaAudioStream=null;resetHomaMicButton();
+  setHomaAIStatus(error.name==="NotAllowedError"?"Mikrofon icazəsi rədd edildi.":error.name==="NotFoundError"?"Mikrofon tapılmadı.":"Mikrofon xətası: "+error.message,true);
+ }
 }
-
 function blobToBase64(blob){
-    return new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-
-        reader.onloadend=()=>{
-            const result=reader.result;
-
-            if(typeof result!=="string"){
-                reject(new Error("Audio çevrilə bilmədi."));
-                return;
-            }
-
-            const base64=result.split(",")[1];
-
-            if(!base64){
-                reject(new Error("Audio məlumatı boşdur."));
-                return;
-            }
-
-            resolve(base64);
-        };
-
-        reader.onerror=()=>{
-            reject(new Error("Audio faylı oxuna bilmədi."));
-        };
-
-        reader.readAsDataURL(blob);
-    });
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onloadend=()=>{const result=reader.result;if(typeof result!=="string")return reject(new Error("Audio çevrilə bilmədi."));const base64=result.split(",")[1];if(!base64)return reject(new Error("Audio məlumatı boşdur."));resolve(base64);};
+  reader.onerror=()=>reject(new Error("Audio faylı oxuna bilmədi."));
+  reader.readAsDataURL(blob);
+ });
 }
-
 async function transcribeHomaAudio(audioBlob){
-    const micButton=document.getElementById("homa-mic");
-    const input=document.getElementById("homa-chat-input");
-
-    if(audioBlob.size>6*1024*1024){
-        setHomaAIStatus("Səs yazısı çox böyükdür. Daha qısa danış və yenidən yoxla.",true);
-        return;
-    }
-
-    homaIsTranscribing=true;
-    micButton.disabled=true;
-    micButton.textContent="⏳ EMAL EDİLİR...";
-
-    try{
-        setHomaAIStatus("Səs HOMA serverinə göndərilir. Danışıq mətnə çevrilir...");
-
-        const audioBase64=await blobToBase64(audioBlob);
-
-        const response=await fetch("/api/ai/transcribe",{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
-            },
-            body:JSON.stringify({
-                audio:audioBase64,
-                mimeType:audioBlob.type || "audio/mp4",
-                language:getHomaLanguage()
-            })
-        });
-
-        let result;
-
-        try{
-            result=await response.json();
-        }catch{
-            throw new Error("Serverdən düzgün cavab alınmadı.");
-        }
-
-        if(!response.ok || !result.success){
-            throw new Error(result.error || "Səs mətnə çevrilə bilmədi.");
-        }
-
-        const transcript=(result.transcript || "").trim();
-
-        if(!transcript){
-            throw new Error("Danışıq aşkar edilmədi.");
-        }
-
-        input.value=transcript;
-        setHomaAIStatus("Danışıq tanındı. HOMA cavab hazırlayır...");
-
-        document.getElementById("homa-chat-form").requestSubmit();
-
-    }catch(error){
-        console.error("HOMA səs tanıma xətası:",error);
-        setHomaAIStatus("Səs tanıma xətası: "+error.message,true);
-    }finally{
-        homaIsTranscribing=false;
-        micButton.disabled=false;
-
-        if(!homaIsRecording){
-            micButton.textContent="🎤 DANIŞ";
-        }
-    }
+ const micButton=document.getElementById("homa-mic"),input=document.getElementById("homa-chat-input");
+ if(audioBlob.size>6*1024*1024)return setHomaAIStatus("Səs yazısı çox böyükdür. Daha qısa danış.",true);
+ homaIsTranscribing=true;micButton.disabled=true;micButton.textContent="⏳ EMAL EDİLİR...";
+ try{
+  setHomaAIStatus("Səs HOMA serverinə göndərilir...");
+  const audioBase64=await blobToBase64(audioBlob);
+  const response=await fetch("/api/ai/transcribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({audio:audioBase64,mimeType:audioBlob.type||"audio/mp4",language:getHomaLanguage()})});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||"Səs mətnə çevrilə bilmədi.");
+  const transcript=(result.transcript||"").trim();if(!transcript)throw new Error("Danışıq aşkar edilmədi.");
+  input.value=transcript;setHomaAIStatus("Danışıq tanındı. HOMA cavab hazırlayır...");
+  document.getElementById("homa-chat-form").requestSubmit();
+ }catch(error){console.error(error);setHomaAIStatus("Səs tanıma xətası: "+error.message,true);}
+ finally{homaIsTranscribing=false;micButton.disabled=false;if(!homaIsRecording)micButton.textContent="🎤 DANIŞ";}
 }
-
 document.getElementById("homa-mic").addEventListener("click",startHomaListening);
-
 document.getElementById("homa-voice").addEventListener("click",()=>{
-    homaVoiceEnabled=!homaVoiceEnabled;
-    updateVoiceButton();
-
-    if(!homaVoiceEnabled){
-        stopHomaSpeech();
-        setHomaAIStatus("HOMA səsli cavabları söndürdü.");
-    }else{
-        setHomaAIStatus("HOMA səsli cavabları aktivləşdirdi.");
-    }
+ homaVoiceEnabled=!homaVoiceEnabled;updateVoiceButton();
+ if(!homaVoiceEnabled){stopHomaSpeech();setHomaAIStatus("HOMA səsli cavabları söndürdü.");}
+ else setHomaAIStatus("HOMA səsli cavabları aktivləşdirdi.");
 });
-
-document.getElementById("homa-language").addEventListener("change",()=>{
-    stopHomaSpeech();
-    setHomaAIStatus("Danışıq dili dəyişdirildi.");
-});
-
-if("speechSynthesis" in window){
-    window.speechSynthesis.onvoiceschanged=()=>{};
-}
-
+document.getElementById("homa-language").addEventListener("change",()=>{stopHomaSpeech();setHomaAIStatus("Danışıq dili dəyişdirildi.");});
+if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=()=>{};
 updateVoiceButton();
 
-/* SEND CHAT MESSAGE */
-
 async function sendHomaMessage(event){
-    event.preventDefault();
-
-    const input=document.getElementById("homa-chat-input");
-    const sendButton=document.getElementById("homa-chat-send");
-    const message=input.value.trim();
-
-    if(!message)return;
-
-    if(!window.homaSupabase){
-        setHomaAIStatus("HOMA BULUT bağlantısı hazır deyil.",true);
-        return;
-    }
-
-    const {data,error:sessionError}=await window.homaSupabase.auth.getSession();
-
-    if(sessionError||!data.session){
-        setHomaAIStatus("HOMA AI istifadə etmək üçün əvvəlcə hesabına giriş et.",true);
-        showPage("account",document.querySelector('nav button:nth-child(8)'));
-        return;
-    }
-
-    const userId=data.session.user.id;
-
-    if(homaChatUserId!==userId){
-        loadHomaChatHistory(userId);
-    }
-
-    const previousHistory=homaChatHistory.slice(-12);
-
-    homaChatHistory.push({
-        role:"user",
-        text:message
-    });
-
-    addHomaMessage("user",message);
-    input.value="";
-    sendButton.disabled=true;
-    sendButton.textContent="GÖNDƏRİLİR...";
-    setHomaAIStatus("HOMA düşünür...");
-
-    try{
-        const response=await fetch("/api/ai/chat",{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json",
-                "Authorization":"Bearer "+data.session.access_token
-            },
-            body:JSON.stringify({
-                message:message,
-                history:previousHistory
-            })
-        });
-
-        let result;
-
-        try{
-            result=await response.json();
-        }catch{
-            throw new Error("Serverdən düzgün cavab alınmadı.");
-        }
-
-        if(!response.ok||!result.success){
-            throw new Error(result.error||"HOMA AI hazırda cavab verə bilmir.");
-        }
-
-        homaChatHistory.push({
-            role:"model",
-            text:result.reply
-        });
-
-        homaChatHistory=homaChatHistory.slice(-30);
-        addHomaMessage("model",result.reply);
-        saveHomaChatHistory();
-
-        setHomaAIStatus("HOMA AI ONLINE — Cavab hazırdır.");
-
-        speakHomaReply(result.reply);
-
-    }catch(error){
-        console.error("HOMA AI xətası:",error);
-        addHomaMessage(
-            "model",
-            "Bağlantı xətası: "+error.message
-        );
-        setHomaAIStatus("HOMA AI bağlantısında problem yarandı.",true);
-    }finally{
-        sendButton.disabled=false;
-        sendButton.textContent="GÖNDƏR";
-        input.focus();
-    }
+ event.preventDefault();
+ const input=document.getElementById("homa-chat-input"),sendButton=document.getElementById("homa-chat-send"),message=input.value.trim();
+ if(!message)return;
+ if(!window.homaSupabase)return setHomaAIStatus("HOMA BULUT bağlantısı hazır deyil.",true);
+ const {data,error:sessionError}=await window.homaSupabase.auth.getSession();
+ if(sessionError||!data.session){setHomaAIStatus("HOMA AI istifadə etmək üçün əvvəlcə hesabına giriş et.",true);showPage("account");return;}
+ const userId=data.session.user.id;
+ if(homaChatUserId!==userId)loadHomaChatHistory(userId);
+ const previousHistory=homaChatHistory.slice(-12);
+ homaChatHistory.push({role:"user",text:message});addHomaMessage("user",message);
+ input.value="";sendButton.disabled=true;sendButton.textContent="GÖNDƏRİLİR...";setHomaAIStatus("HOMA düşünür...");
+ try{
+  const response=await fetch("/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({message,history:previousHistory})});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||"HOMA AI hazırda cavab verə bilmir.");
+  homaChatHistory.push({role:"model",text:result.reply});homaChatHistory=homaChatHistory.slice(-30);
+  addHomaMessage("model",result.reply);saveHomaChatHistory();setHomaAIStatus("HOMA AI ONLINE — Cavab hazırdır.");speakHomaReply(result.reply);
+ }catch(error){
+  console.error(error);addHomaMessage("model","Bağlantı xətası: "+error.message);setHomaAIStatus("HOMA AI bağlantısında problem yarandı.",true);
+ }finally{sendButton.disabled=false;sendButton.textContent="GÖNDƏR";input.focus();}
 }
-
 function clearHomaChat(){
-    homaChatHistory=[];
-
-    if(homaChatUserId){
-        try{
-            localStorage.removeItem(homaHistoryKey(homaChatUserId));
-        }catch(error){}
-    }
-
-    stopHomaSpeech();
-    renderHomaWelcome();
-    setHomaAIStatus("Yeni söhbət başladıldı.");
+ homaChatHistory=[];
+ if(homaChatUserId){try{localStorage.removeItem(homaHistoryKey(homaChatUserId));}catch(error){}}
+ stopHomaSpeech();renderHomaWelcome();setHomaAIStatus("Yeni söhbət başladıldı.");
 }
-
-document.getElementById("homa-chat-form")
-    .addEventListener("submit",sendHomaMessage);
-
-document.getElementById("homa-chat-clear")
-    .addEventListener("click",clearHomaChat);
-
+document.getElementById("homa-chat-form").addEventListener("submit",sendHomaMessage);
+document.getElementById("homa-chat-clear").addEventListener("click",clearHomaChat);
 document.getElementById("avatar-file").addEventListener("change",function(){
-    const file=this.files[0];
-    const preview=document.getElementById("profile-avatar-preview");
-
-    if(!file){
-        preview.style.display="none";
-        return;
-    }
-
-    if(!file.type.startsWith("image/")){
-        avatarMessage("Zəhmət olmasa şəkil faylı seç.",true);
-        this.value="";
-        return;
-    }
-
-    if(file.size>5*1024*1024){
-        avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
-        this.value="";
-        return;
-    }
-
-    preview.src=URL.createObjectURL(file);
-    preview.style.display="block";
-    avatarMessage("Şəkil seçildi. İndi FOTOĞRAFI YÜKLE düyməsinə bas.");
+ const file=this.files[0],preview=document.getElementById("profile-avatar-preview");
+ if(!file){preview.style.display="none";return;}
+ if(!file.type.startsWith("image/")){avatarMessage("Zəhmət olmasa şəkil faylı seç.",true);this.value="";return;}
+ if(file.size>5*1024*1024){avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);this.value="";return;}
+ preview.src=URL.createObjectURL(file);preview.style.display="block";avatarMessage("Şəkil seçildi. İndi FOTOĞRAFI YÜKLE düyməsinə bas.");
 });
-
 async function initHomaAuth(){
-    try{
-        if(!window.supabase||!window.supabase.createClient){
-            authMessage("Supabase kitabxanası yüklənmədi. İnternet bağlantısını yoxla.",true);
-            return;
-        }
+ try{
+  if(!window.supabase?.createClient){authMessage("Supabase kitabxanası yüklənmədi. İnternet bağlantısını yoxla.",true);return;}
+  homaSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);window.homaSupabase=homaSupabase;
+  const {data,error}=await homaSupabase.auth.getSession();if(error)throw error;
+  setAccount(data.session?.user||null);
+  homaSupabase.auth.onAuthStateChange((_event,session)=>setAccount(session?.user||null));
+  authMessage("HOMA BULUT bağlantısı hazırdır.");
+ }catch(error){authMessage("Bağlantı xətası: "+error.message,true);}
+}
+initHomaAuth();
 
-        homaSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-        window.homaSupabase=homaSupabase;
-
-        const {data,error}=await homaSupabase.auth.getSession();
-        if(error)throw error;
-
-        setAccount(data.session?.user||null);
-
-        homaSupabase.auth.onAuthStateChange((_event,session)=>{
-            setAccount(session?.user||null);
-        });
-
-        authMessage("HOMA BULUT bağlantısı hazırdır.");
-
-    }catch(error){
-        authMessage("Bağlantı xətası: "+error.message,true);
-    }
+/* IMAGE STUDIO */
+const imageFile=document.getElementById("image-file"),imageCanvas=document.getElementById("image-canvas"),imageCtx=imageCanvas.getContext("2d");
+let originalImage=null;
+imageFile.addEventListener("change",()=>{
+ const file=imageFile.files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return document.getElementById("image-status").textContent="Düzgün şəkil faylı seç.";
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{
+  originalImage=img;
+  const scale=Math.min(1,1800/img.width,1800/img.height);
+  imageCanvas.width=Math.round(img.width*scale);imageCanvas.height=Math.round(img.height*scale);
+  document.getElementById("image-controls").style.display="block";
+  imageCanvas.style.display="block";drawEditedImage();URL.revokeObjectURL(url);
+  document.getElementById("image-status").textContent="Şəkil hazırdır. Filtrləri dəyişə bilərsən.";
+ };
+ img.onerror=()=>document.getElementById("image-status").textContent="Şəkil açıla bilmədi.";
+ img.src=url;
+});
+function drawEditedImage(){
+ if(!originalImage)return;
+ const b=document.getElementById("brightness").value,c=document.getElementById("contrast").value,s=document.getElementById("saturation").value;
+ document.getElementById("brightness-value").textContent=b+"%";
+ document.getElementById("contrast-value").textContent=c+"%";
+ document.getElementById("saturation-value").textContent=s+"%";
+ let filters=`brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+ if(document.getElementById("grayscale").checked)filters+=" grayscale(100%)";
+ if(document.getElementById("sepia").checked)filters+=" sepia(100%)";
+ imageCtx.clearRect(0,0,imageCanvas.width,imageCanvas.height);
+ imageCtx.filter=filters;imageCtx.drawImage(originalImage,0,0,imageCanvas.width,imageCanvas.height);imageCtx.filter="none";
+}
+["brightness","contrast","saturation","grayscale","sepia"].forEach(id=>document.getElementById(id).addEventListener("input",drawEditedImage));
+function resetImageFilters(){
+ document.getElementById("brightness").value=100;document.getElementById("contrast").value=100;document.getElementById("saturation").value=100;
+ document.getElementById("grayscale").checked=false;document.getElementById("sepia").checked=false;drawEditedImage();
+}
+function downloadEditedImage(){
+ if(!originalImage)return;
+ imageCanvas.toBlob(blob=>{
+  if(!blob)return;
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="HOMA-IMAGE.png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ },"image/png");
 }
 
-initHomaAuth();
+/* VIDEO STUDIO */
+const videoFile=document.getElementById("video-file"),videoPreview=document.getElementById("video-preview");
+let videoObjectUrl=null,trimmedVideoUrl=null;
+videoFile.addEventListener("change",()=>{
+ const file=videoFile.files[0];if(!file)return;
+ if(!file.type.startsWith("video/"))return document.getElementById("video-status").textContent="Video faylı seç.";
+ if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);
+ if(trimmedVideoUrl){URL.revokeObjectURL(trimmedVideoUrl);trimmedVideoUrl=null;}
+ document.getElementById("video-download").style.display="none";
+ videoObjectUrl=URL.createObjectURL(file);videoPreview.src=videoObjectUrl;videoPreview.style.display="block";
+ videoPreview.onloadedmetadata=()=>{
+  const duration=videoPreview.duration;
+  document.getElementById("video-start").value=0;document.getElementById("video-end").value=duration.toFixed(1);
+  document.getElementById("video-start").max=duration;document.getElementById("video-end").max=duration;
+  document.getElementById("video-duration").textContent="Video müddəti: "+duration.toFixed(2)+" saniyə";
+  document.getElementById("video-controls").style.display="block";
+  document.getElementById("video-status").textContent="Video hazırdır.";
+ };
+});
+async function trimVideo(){
+ const start=Number(document.getElementById("video-start").value),end=Number(document.getElementById("video-end").value);
+ const button=document.getElementById("video-trim-button");
+ if(!videoPreview.src)return;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>videoPreview.duration){
+  document.getElementById("video-status").textContent="Başlanğıc və son vaxtını düzgün daxil et.";return;
+ }
+ if(!videoPreview.captureStream&&!videoPreview.mozCaptureStream){
+  document.getElementById("video-status").textContent="Bu brauzer video kəsmə ixracını dəstəkləmir. Video önizləməsi işləyir, kəsmə üçün uyğun masaüstü brauzer yoxla.";return;
+ }
+ if(!window.MediaRecorder){document.getElementById("video-status").textContent="MediaRecorder bu brauzerdə mövcud deyil.";return;}
+ const capture=videoPreview.captureStream?videoPreview.captureStream.bind(videoPreview):videoPreview.mozCaptureStream.bind(videoPreview);
+ button.disabled=true;document.getElementById("video-status").textContent="Video emal edilir...";
+ try{
+  videoPreview.pause();videoPreview.currentTime=start;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(new Error("Video başlanğıc nöqtəsinə keçmədi.")),8000);
+   videoPreview.addEventListener("seeked",()=>{clearTimeout(timer);resolve();},{once:true});
+  });
+  const stream=capture(),chunks=[];
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+  const recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  const finished=new Promise((resolve,reject)=>{
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   recorder.onerror=()=>reject(new Error("Video qeydində xəta."));
+   recorder.onstop=()=>resolve();
+  });
+  recorder.start();await videoPreview.play();
+  await new Promise(resolve=>{
+   const check=()=>{
+    if(videoPreview.currentTime>=end||videoPreview.ended){videoPreview.pause();if(recorder.state!=="inactive")recorder.stop();resolve();}
+    else requestAnimationFrame(check);
+   };check();
+  });
+  await finished;stream.getTracks().forEach(t=>t.stop());
+  const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
+  if(!blob.size)throw new Error("Yekun video boşdur.");
+  if(trimmedVideoUrl)URL.revokeObjectURL(trimmedVideoUrl);
+  trimmedVideoUrl=URL.createObjectURL(blob);
+  const link=document.getElementById("video-download");link.href=trimmedVideoUrl;link.style.display="inline-block";
+  document.getElementById("video-status").textContent="Kəsilmiş video hazırdır. Yükləyə bilərsən.";
+ }catch(error){document.getElementById("video-status").textContent="Video kəsmə xətası: "+error.message;}
+ finally{button.disabled=false;videoPreview.pause();}
+}
+
+/* CYBER LAB LESSONS */
+const cyberLessons={
+ linux:{
+ title:"Linux əsasları",
+ text:"Linux terminalı əmrlərlə idarə olunur.\n\npwd — hazırkı qovluğu göstərir.\nls — qovluqdakı faylları göstərir.\ncd — qovluq dəyişir.\nmkdir — yeni qovluq yaradır.\nwhoami — cari istifadəçini göstərir.\n\nTəhlükəsizlik: sudo əmrlərini yalnız nə etdiyini bildikdə istifadə et."
+ },
+ network:{
+ title:"TCP/IP və DNS",
+ text:"IP ünvanı şəbəkədə cihazı tanıdır.\n\nTCP — məlumatın etibarlı çatdırılmasına nəzarət edir.\nUDP — daha az gecikmə ilə məlumat göndərir.\nDNS — domen adını IP ünvanına çevirir.\nPort — cihazdakı şəbəkə xidmətinin giriş nöqtəsidir.\n\nNümunə: HTTPS standart olaraq 443 portundan istifadə edir."
+ },
+ defense:{
+ title:"Müdafiə və firewall",
+ text:"Firewall şəbəkə trafikini qaydalar əsasında süzgəcdən keçirir.\n\n1. Sistem və proqramları yenilə.\n2. Hər hesab üçün fərqli güclü parol istifadə et.\n3. İki mərhələli doğrulamanı aktiv et.\n4. Naməlum faylları açma.\n5. Vacib məlumatların ehtiyat nüsxəsini saxla.\n6. İstifadə etmədiyin xidmətləri söndür."
+ },
+ crypto:{
+ title:"Şifrələmə və hash",
+ text:"Şifrələmə məlumatı açar vasitəsilə qorunan formaya çevirir.\n\nHash məlumatın sabit ölçülü rəqəmsal izidir. Parolları bazada açıq mətn kimi saxlamaq olmaz; uyğun password-hashing alqoritmləri istifadə edilməlidir.\n\nHash şifrələmə deyil: adətən hash-dən ilkin məlumatı geri almaq nəzərdə tutulmur."
+ },
+ audit:{
+ title:"Təhlükəsizlik yoxlaması",
+ text:"Öz cihazında və yazılı icazə verilmiş sistemlərdə yoxlama apar.\n\nYoxlama siyahısı:\n• Sistem yenilənibmi?\n• Firewall aktivdirmi?\n• Lazımsız hesablar varmı?\n• Güclü parol və MFA varmı?\n• Ehtiyat nüsxə mövcuddurmu?\n• Açıq xidmətlərdən yalnız lazım olanlar işləyirmi?\n\nBaşqasının sistemini icazəsiz skan etmə."
+ },
+ practice:{
+ title:"Təhlükəsiz praktika və CTF",
+ text:"CTF tapşırıqları kibertəhlükəsizlik biliklərini təhlükəsiz laboratoriyada öyrənmək üçündür.\n\nBaşlamaq üçün:\n1. Virtual maşın və ya xüsusi təlim laboratoriyası qur.\n2. Təlim üçün hazırlanmış hədəflərdən istifadə et.\n3. Hər sınaqdan sonra qeydlər apar.\n4. Tapdığın zəiflik üçün müdafiə həllini öyrən.\n\nReal sistemlərdə yalnız açıq icazə ilə işləmək lazımdır."
+ }
+};
+function showCyberLesson(key){
+ const lesson=cyberLessons[key];if(!lesson)return;
+ document.getElementById("cyber-output").textContent=lesson.title+"\n\n"+lesson.text;
+}
+
+/* INITIAL DISPLAY */
+function updateHomaClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=now.toLocaleTimeString("tr-TR");
+ document.getElementById("date").textContent=now.toLocaleDateString("tr-TR",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ document.getElementById("topdate").textContent=now.toLocaleDateString("tr-TR");
+}
+updateHomaClock();setInterval(updateHomaClock,1000);
+document.getElementById("network-status").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+document.getElementById("internet-status").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+window.addEventListener("online",()=>{document.getElementById("network-status").textContent="ONLINE";document.getElementById("internet-status").textContent="ONLINE";});
+window.addEventListener("offline",()=>{document.getElementById("network-status").textContent="OFFLINE";document.getElementById("internet-status").textContent="OFFLINE";});
 </script>
 </body>
 </html>
