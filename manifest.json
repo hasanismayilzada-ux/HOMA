@@ -1,0 +1,25 @@
+{
+  "name": "HOMA AI",
+  "short_name": "HOMA AI",
+  "description": "HOMA AI — Hasan Ismayilzada",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03020a",
+  "theme_color": "#03020a",
+  "icons": [
+    {
+      "src": "/homo-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/homo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
