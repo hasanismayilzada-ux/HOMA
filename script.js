@@ -51,6 +51,7 @@ const HOMA = {
         const topdate = document.getElementById("topdate");
 
         if (clock) clock.textContent = now.toLocaleTimeString("tr-TR");
+
         if (date) {
             date.textContent = now.toLocaleDateString("tr-TR", {
                 day: "2-digit",
@@ -59,13 +60,15 @@ const HOMA = {
                 weekday: "long"
             });
         }
+
         if (topdate) topdate.textContent = now.toLocaleDateString("tr-TR");
     },
 
     async loadProfile(user) {
-        if (!user || !window.homaSupabase) return;
+        const client = window.homaSupabase;
+        if (!user || !client) return;
 
-        const { data, error } = await window.homaSupabase
+        const { data, error } = await client
             .from("profiles")
             .select("username, full_name, avatar_url")
             .eq("id", user.id)
@@ -78,48 +81,81 @@ const HOMA = {
 
         const username = document.getElementById("profile-username");
         const fullname = document.getElementById("profile-fullname");
-        const avatar = document.getElementById("profile-avatar");
+        const preview = document.getElementById("profile-avatar-preview");
 
         if (username) username.value = data?.username || "";
-        if (fullname) fullname.value = data?.full_name || user.user_metadata?.full_name || "";
-        if (avatar) avatar.value = data?.avatar_url || "";
+
+        if (fullname) {
+            fullname.value =
+                data?.full_name ||
+                user.user_metadata?.full_name ||
+                "";
+        }
+
+        if (preview && data?.avatar_url) {
+            preview.src = data.avatar_url;
+            preview.style.display = "block";
+        } else if (preview) {
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+        }
     },
 
     async saveProfile() {
         const user = window.homaCurrentUser;
-        if (!user || !window.homaSupabase) return;
+        const client = window.homaSupabase;
+
+        if (!user || !client) {
+            this.profileMessage("Əvvəlcə hesabına giriş et.", true);
+            return;
+        }
 
         const username = document.getElementById("profile-username")?.value.trim();
         const fullname = document.getElementById("profile-fullname")?.value.trim();
-        const avatar = document.getElementById("profile-avatar")?.value.trim();
-
-        const message = document.getElementById("profile-message");
 
         if (!username || !fullname) {
-            if (message) message.textContent = "Kullanıcı adı ve ad soyad zorunludur.";
+            this.profileMessage("Kullanıcı adı ve ad soyad zorunludur.", true);
             return;
         }
 
-        if (message) message.textContent = "Profil kaydediliyor...";
+        this.profileMessage("Profil kaydediliyor...");
 
-        const { error } = await window.homaSupabase
-            .from("profiles")
-            .upsert({
-                id: user.id,
-                username,
-                full_name: fullname,
-                avatar_url: avatar || null,
-                updated_at: new Date().toISOString()
+        try {
+            const { error } = await client
+                .from("profiles")
+                .upsert({
+                    id: user.id,
+                    username,
+                    full_name: fullname,
+                    updated_at: new Date().toISOString()
+                });
+
+            if (error) throw error;
+
+            const { error: metadataError } = await client.auth.updateUser({
+                data: { full_name: fullname }
             });
 
-        if (error) {
-            if (message) message.textContent = "Hata: " + error.message;
-            return;
-        }
+            if (metadataError) console.warn("Hesap adı güncellenemedi:", metadataError.message);
 
-        if (message) message.textContent = "Profil başarıyla kaydedildi!";
+            const nameDisplay = document.getElementById("user-name");
+            if (nameDisplay) nameDisplay.textContent = fullname;
+
+            this.profileMessage("Profil başarıyla kaydedildi!");
+        } catch (error) {
+            this.profileMessage("Hata: " + error.message, true);
+        }
+    },
+
+    profileMessage(message, isError = false) {
+        const box = document.getElementById("profile-message");
+        if (!box) return;
+
+        box.textContent = message;
+        box.style.color = isError ? "#ff365e" : "#00ff91";
     }
 };
 
 document.addEventListener("DOMContentLoaded", () => HOMA.start());
+
 window.HOMA = HOMA;
