@@ -29,34 +29,43 @@ function sendJSON(res, status, data) {
 
 function readBody(req, maxBytes = 1000000) {
     return new Promise((resolve, reject) => {
-        let body = "";
-        let finished = false;
+        const chunks = [];
+        let size = 0;
+        let tooLarge = false;
 
         req.on("data", chunk => {
-            if (finished) return;
+            size += chunk.length;
 
-            body += chunk.toString("utf8");
+            if (size > maxBytes) {
+                tooLarge = true;
+                chunks.length = 0;
+                return;
+            }
 
-            if (body.length > maxBytes) {
-                finished = true;
-                reject(new Error("İstek çok büyük."));
-                req.destroy();
+            if (!tooLarge) {
+                chunks.push(chunk);
             }
         });
 
         req.on("end", () => {
-            if (finished) return;
+            if (tooLarge) {
+                const error = new Error("İstek çok büyük.");
+                error.statusCode = 413;
+                reject(error);
+                return;
+            }
 
             try {
+                const body = Buffer.concat(chunks).toString("utf8");
                 resolve(JSON.parse(body || "{}"));
             } catch {
-                reject(new Error("Geçersiz JSON."));
+                const error = new Error("Geçersiz JSON.");
+                error.statusCode = 400;
+                reject(error);
             }
         });
 
-        req.on("error", error => {
-            if (!finished) reject(error);
-        });
+        req.on("error", reject);
     });
 }
 
@@ -271,10 +280,16 @@ const server = http.createServer(async (req, res) => {
         } catch (error) {
             console.error("HOMA AI:", error.message);
 
-            return sendJSON(res, 500, {
-                success: false,
-                error: "HOMA AI hazırda cavab verə bilmir."
-            });
+            return sendJSON(
+                res,
+                error.statusCode || 500,
+                {
+                    success: false,
+                    error: error.statusCode
+                        ? error.message
+                        : "HOMA AI hazırda cavab verə bilmir."
+                }
+            );
         }
     }
 
@@ -325,10 +340,16 @@ const server = http.createServer(async (req, res) => {
         } catch (error) {
             console.error("HOMA VOICE:", error.message);
 
-            return sendJSON(res, 500, {
-                success: false,
-                error: "HOMA səsi mətnə çevirə bilmədi."
-            });
+            return sendJSON(
+                res,
+                error.statusCode || 500,
+                {
+                    success: false,
+                    error: error.statusCode
+                        ? error.message
+                        : "HOMA səsi mətnə çevirə bilmədi."
+                }
+            );
         }
     }
 
