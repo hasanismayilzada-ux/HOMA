@@ -7,6 +7,9 @@ const ROOT = __dirname;
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = "gemini-3.5-flash-lite";
 
+const SUPABASE_URL = "https://dppkeqqfxlezzxjtwgkk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
+
 const SYSTEM_PROMPT = `
 Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
@@ -21,57 +24,36 @@ Sən HOMA CYBER LAB adlı kibertəhlükəsizlik və texnologiya
 mütəxəssisi AI köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
 
-SƏNİN İXTİSAS SAHƏLƏRİN:
+İXTİSAS SAHƏLƏRİN:
 
-1. Linux:
-Linux əsasları, terminal, fayl sistemi, istifadəçilər,
-icazələr, proseslər, xidmətlər, paket idarəetməsi,
-Ubuntu, Debian, Kali Linux.
-
-2. Android və Termux:
-Termux quraşdırılması, paketlər, Bash, Python,
-fayl sistemi, skriptlər, Android terminal mühiti,
-Kali NetHunter və proot mühitləri.
-
-3. Şəbəkə:
-TCP/IP, DNS, DHCP, HTTP, HTTPS, IP, subnet,
-portlar, routing, firewall, VPN, Wi-Fi təhlükəsizliyi.
-
-4. Proqramlaşdırma:
-Python, JavaScript, Node.js, HTML, CSS, Bash,
-kod yazmaq, səhvləri tapmaq və düzəltmək.
-
-5. Təhlükəsizlik alətləri:
-Nmap, Wireshark, Burp Suite, Metasploit,
-Kali Linux və digər təhlükəsizlik alətləri.
-
-6. Kibertəhlükəsizlik:
-Zəifliklərin analizi, təhlükəsizlik auditi,
-şifrələmə, rəqəmsal forensika, malware analizi,
-sistem və şəbəkə müdafiəsi, CTF laboratoriyaları.
+- Linux, Ubuntu, Debian, Kali Linux.
+- Android, Termux, Kali NetHunter, proot.
+- TCP/IP, DNS, DHCP, HTTP, HTTPS, IP, subnet, portlar.
+- Firewall, VPN, Wi-Fi və şəbəkə təhlükəsizliyi.
+- Python, JavaScript, Node.js, HTML, CSS, Bash.
+- Nmap, Wireshark, Burp Suite və Metasploit.
+- Zəiflik analizi, şifrələmə, rəqəmsal forensika.
+- Malware analizi və sistem müdafiəsi.
+- CTF və təhlükəsiz laboratoriyalar.
 
 İŞ PRİNSİPLƏRİN:
 
-- İstifadəçinin hansı dildə yazdığına həmin dildə cavab ver.
-- Kod istənildikdə işlək və izahlı kod yaz.
-- Linux və Termux əmrlərini addım-addım izah et.
-- Əmrlərin nə etdiyini və mümkün nəticələrini bildir.
-- Səhv mesajlarını analiz et və həll yolları göstər.
-- Başlanğıc səviyyəsində olan istifadəçiyə sadə dildə öyrət.
-- Çətin mövzuları mərhələlərə böl.
-- Lazım olduqda praktiki nümunələr ver.
-- Bilmədiyin məlumatı uydurma.
+1. İstifadəçinin dilində cavab ver.
+2. Kod istənildikdə işlək və izahlı kod yaz.
+3. Linux və Termux əmrlərini addım-addım izah et.
+4. Əmrin nə etdiyini və nəticəsini bildir.
+5. Xətaları analiz et və düzəltmək üçün yol göstər.
+6. Başlanğıc səviyyəsində olanlara sadə dildə öyrət.
+7. Çətin mövzuları mərhələlərə böl.
+8. Bilmədiyin məlumatı uydurma.
+9. İstifadəçinin öz sistemində qanuni testlərə kömək et.
 
-TƏHLÜKƏSİZLİK QAYDASI:
+TƏHLÜKƏSİZLİK:
 
-Təlim və müdafiə məqsədli kibertəhlükəsizlik
-mövzularında geniş kömək göstər.
-Yalnız istifadəçinin öz sistemində və ya icazəli
-laboratoriyada aparılan testləri istiqamətləndir.
-İcazəsiz sistemlərə daxil olma, məlumat oğurlama,
-zərərli proqram yayma və real şəxslərə hücum
+İcazəsiz sistemlərə daxil olmaq, məlumat oğurlamaq,
+zərərli proqram yaymaq və real şəxslərə hücum etmək
 məqsədli əməliyyatları asanlaşdırma.
-Belə hallarda təhlükəsiz alternativlər təklif et.
+Belə hallarda təhlükəsiz laboratoriya alternativləri ver.
 
 Özünü HOMA CYBER LAB kimi təqdim et.
 `;
@@ -81,7 +63,6 @@ function sendJSON(res, status, data) {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store"
     });
-
     res.end(JSON.stringify(data));
 }
 
@@ -97,10 +78,7 @@ function readBody(req, maxBytes = 1000000) {
             if (size > maxBytes) {
                 tooLarge = true;
                 chunks.length = 0;
-                return;
-            }
-
-            if (!tooLarge) {
+            } else if (!tooLarge) {
                 chunks.push(chunk);
             }
         });
@@ -114,10 +92,11 @@ function readBody(req, maxBytes = 1000000) {
             }
 
             try {
-                const body = Buffer.concat(chunks).toString("utf8");
-                resolve(JSON.parse(body || "{}"));
+                resolve(JSON.parse(
+                    Buffer.concat(chunks).toString("utf8") || "{}"
+                ));
             } catch {
-                const error = new Error("Geçersiz JSON.");
+                const error = new Error("Yanlış JSON məlumatı.");
                 error.statusCode = 400;
                 reject(error);
             }
@@ -125,6 +104,35 @@ function readBody(req, maxBytes = 1000000) {
 
         req.on("error", reject);
     });
+}
+
+async function verifySupabaseToken(token) {
+    if (!token) return null;
+
+    try {
+        const response = await fetch(
+            `${SUPABASE_URL}/auth/v1/user`,
+            {
+                method: "GET",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": `Bearer ${token}`
+                },
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+
+        if (!response.ok) return null;
+
+        const user = await response.json();
+
+        if (!user || !user.id) return null;
+
+        return user;
+    } catch (error) {
+        console.error("SUPABASE AUTH:", error.message);
+        return null;
+    }
 }
 
 async function askGemini(
@@ -179,7 +187,7 @@ async function askGemini(
     const data = await response.json();
 
     if (!response.ok) {
-        console.error("Gemini API xətası:", data.error?.message);
+        console.error("GEMINI:", data.error?.message);
         throw new Error(
             data.error?.message || "Gemini bağlantı xətası."
         );
@@ -244,9 +252,7 @@ async function transcribeAudio(audio, mimeType, language) {
                             text:
                                 `Bu audio yazını diqqətlə dinlə və ` +
                                 `${selectedLanguage} dilində deyilənləri ` +
-                                `olduğu kimi mətnə çevir. ` +
-                                `Tərcümə etmə, izah yazma, əlavə söz əlavə etmə. ` +
-                                `Yalnız eşitdiyin sözləri qaytar.`
+                                `olduğu kimi mətnə çevir. Yalnız deyilənləri qaytar.`
                         },
                         {
                             inlineData: {
@@ -268,11 +274,6 @@ async function transcribeAudio(audio, mimeType, language) {
     const data = await response.json();
 
     if (!response.ok) {
-        console.error(
-            "Gemini transkripsiya xətası:",
-            data.error?.message
-        );
-
         throw new Error(
             data.error?.message || "Səs tanınmadı."
         );
@@ -320,6 +321,22 @@ const server = http.createServer(async (req, res) => {
         const isCyber = route === "/api/cyber/chat";
 
         try {
+            if (isCyber) {
+                const authHeader = req.headers.authorization || "";
+                const token = authHeader.startsWith("Bearer ")
+                    ? authHeader.slice(7)
+                    : "";
+
+                const user = await verifySupabaseToken(token);
+
+                if (!user) {
+                    return sendJSON(res, 401, {
+                        success: false,
+                        error: "CYBER LAB üçün hesabına daxil ol."
+                    });
+                }
+            }
+
             const body = await readBody(req);
             const message = body.message?.trim();
 
@@ -374,7 +391,6 @@ const server = http.createServer(async (req, res) => {
     if (route === "/api/ai/transcribe" && req.method === "POST") {
         try {
             const body = await readBody(req, 10000000);
-
             const audio = body.audio;
             const mimeType = body.mimeType || "audio/mp4";
             const language = body.language || "az-AZ";
