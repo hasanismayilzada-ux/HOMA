@@ -2,15 +2,51 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#03020a">
-<title>HOMA SYSTEM | HASAN ISMAYILZADA</title>
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HOMA AI">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/homo-icon.png">
+
+<title>HOMA AI</title>
+
 <style>
 :root{--purple:#a000ff;--light:#d99aff;--bg:#03020a;--panel:#090617;--green:#00ff91;--red:#ff365e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:#eee8ff;font-family:Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+
+html{
+ min-height:100%;
+ -webkit-text-size-adjust:100%;
+}
+
+body{
+ background:var(--bg);
+ color:#eee8ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ min-height:100dvh;
+ overflow-x:hidden;
+ padding-top:env(safe-area-inset-top);
+ padding-bottom:env(safe-area-inset-bottom);
+ -webkit-tap-highlight-color:transparent;
+}
+
+button,input,textarea,select{
+ font-size:16px;
+ -webkit-tap-highlight-color:transparent;
+}
+
+button{
+ touch-action:manipulation;
+}
+
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 30%,#41007833,transparent 60%);z-index:-1}
-.layout{display:flex;min-height:100vh}
+.layout{display:flex;min-height:100vh;min-height:100dvh}
 .sidebar{width:245px;flex-shrink:0;background:#05030d;border-right:1px solid #a000ff88;box-shadow:5px 0 25px #8b00ff22;padding:18px 12px;display:flex;flex-direction:column}
 .brand{text-align:center;padding:10px 5px 24px;border-bottom:1px solid #8b00ff55}
 .crown{font-size:48px;color:#c45bff;text-shadow:0 0 20px #a000ff}
@@ -62,7 +98,7 @@ button.action:disabled{opacity:.5;cursor:wait}
 .auth-box h2{color:#d58aff;margin-bottom:10px}
 .auth-box p{color:#bba9d1;font-size:13px;line-height:1.7;margin-bottom:15px}
 .auth-box label{display:block;color:#dca2ff;font-size:13px;margin:13px 0 6px}
-.auth-box input{width:100%;padding:13px;background:#05030d;border:1px solid #8d00d9;color:white;border-radius:6px;outline:none;font-size:15px}
+.auth-box input{width:100%;padding:13px;background:#05030d;border:1px solid #8d00d9;color:white;border-radius:6px;outline:none;font-size:16px}
 .auth-box input:focus{border-color:#d58aff;box-shadow:0 0 10px #a000ff66}
 .auth-actions{display:flex;gap:10px;flex-wrap:wrap}
 .auth-actions button{flex:1;min-width:120px}
@@ -78,24 +114,24 @@ button.action:disabled{opacity:.5;cursor:wait}
 .ai-badge{font-size:11px;color:#00ff91;border:1px solid #00ff9166;padding:7px 11px;border-radius:20px}
 .ai-description{color:#bba9d1;font-size:13px;line-height:1.7;margin-bottom:15px}
 .ai-status{padding:11px 13px;background:#160a25;border:1px solid #8d00d955;border-radius:8px;color:#c8b7dc;font-size:12px;margin-bottom:15px}
-.chat-messages{height:420px;overflow-y:auto;padding:15px;background:#070510;border:1px solid #6633aa;border-radius:12px;display:flex;flex-direction:column;gap:13px}
+.chat-messages{height:420px;overflow-y:auto;padding:15px;background:#070510;border:1px solid #6633aa;border-radius:12px;display:flex;flex-direction:column;gap:13px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .chat-message{max-width:88%;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .chat-message.ai{align-self:flex-start;background:#24143d;border:1px solid #7836a7;color:#f1e5ff}
 .chat-message.user{align-self:flex-end;background:#3a075c;border:1px solid #a000ff;color:white}
 .chat-message strong{display:block;color:#dca2ff;font-size:11px;margin-bottom:5px;letter-spacing:1px}
 .chat-message.user strong{color:#e5baff}
 .ai-form{display:flex;flex-direction:column;gap:10px;margin-top:13px}
-.ai-input{width:100%;min-height:75px;resize:vertical;padding:14px;background:#05030d;color:white;border:1px solid #8d00d9;border-radius:9px;outline:none;font-family:Arial,sans-serif;font-size:14px}
+.ai-input{width:100%;min-height:75px;resize:vertical;padding:14px;background:#05030d;color:white;border:1px solid #8d00d9;border-radius:9px;outline:none;font-family:Arial,sans-serif;font-size:16px}
 .ai-input:focus{border-color:#d58aff;box-shadow:0 0 10px #a000ff44}
 .ai-actions{display:flex;gap:10px;flex-wrap:wrap}
 .ai-actions button{margin-top:0}
 .ai-note{color:#827493;font-size:11px;line-height:1.6;margin-top:12px}
-.ai-select{padding:12px;background:#160a25;color:white;border:1px solid #c000ff;border-radius:7px;min-width:170px;font-size:14px}
+.ai-select{padding:12px;background:#160a25;color:white;border:1px solid #c000ff;border-radius:7px;min-width:170px;font-size:16px}
 .ai-mic.listening{background:#720020;border-color:#ff365e;box-shadow:0 0 15px #ff365e88}
 .studio{max-width:1000px;margin:auto}
 .studio p{color:#bba9d1;font-size:13px;line-height:1.8;margin:10px 0}
 .studio-box{background:#070510;border:1px solid #6633aa;border-radius:10px;padding:15px;margin-top:15px}
-.studio input,.studio select,.studio textarea{max-width:100%;padding:11px;background:#05030d;color:white;border:1px solid #8d00d9;border-radius:7px;margin:6px 4px 6px 0}
+.studio input,.studio select,.studio textarea{max-width:100%;padding:11px;background:#05030d;color:white;border:1px solid #8d00d9;border-radius:7px;margin:6px 4px 6px 0;font-size:16px}
 .studio-preview{display:block;max-width:100%;max-height:420px;margin:15px auto;border-radius:8px}
 .studio-canvas{max-width:100%;height:auto;display:block;margin:15px auto;border:1px solid #6633aa;border-radius:8px}
 .studio label{display:inline-block;color:#dca2ff;font-size:13px;margin:8px 5px}
@@ -114,8 +150,39 @@ button.action:disabled{opacity:.5;cursor:wait}
 .cyber-chat .chat-message.user{background:#350052}
 .cyber-chat-status{padding:11px;background:#160a25;border:1px solid #8d00d955;border-radius:8px;color:#c8b7dc;font-size:12px;margin:12px 0}
 .cyber-chat .ai-input{min-height:65px}
-@media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
-@media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}.ai-panel{padding:14px}.cyber-chat{padding:10px}.cyber-chat .chat-messages{height:48vh;min-height:280px}}
+
+@media(max-width:900px){
+ .sidebar{width:190px}
+ .hero{grid-template-columns:1fr 1fr}
+ .hero-main{grid-column:1/-1}
+ .bottom{grid-template-columns:1fr 1fr}
+ .bottom .panel:last-child{grid-column:1/-1}
+}
+
+@media(max-width:600px){
+ .layout{display:block;min-height:100vh;min-height:100dvh}
+ .sidebar{width:100%;padding:10px}
+ .brand{padding:8px}
+ .crown{font-size:35px}
+ nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{white-space:nowrap;width:auto;flex-shrink:0;margin:0;padding:10px}
+ .founder{display:none}
+ main{padding:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .hero,.bottom{grid-template-columns:1fr}
+ .hero-main,.bottom .panel:last-child{grid-column:auto}
+ .topbar{font-size:12px}
+ .chat-messages{height:55vh;height:55dvh;min-height:300px}
+ .chat-message{max-width:95%}
+ .ai-panel{padding:14px}
+ .cyber-chat{padding:10px}
+ .cyber-chat .chat-messages{height:48vh;height:48dvh;min-height:280px}
+ .auth-box{padding:18px}
+ .panel{padding:15px}
+ .ai-actions button{flex:1}
+ .studio-box{padding:10px}
+ .studio-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -312,7 +379,7 @@ E-posta: <span id="user-email"></span><br>Ad: <span id="user-name"></span><br>
 <label>Video seç:</label>
 <input type="file" id="video-file" accept="video/*">
 <div id="video-status" class="ai-status">Video gözlənilir.</div>
-<video id="video-preview" class="studio-preview" controls playsinline style="display:none;width:100%;background:#000"></video>
+<video id="video-preview" class="studio-preview" controls playsinline webkit-playsinline style="display:none;width:100%;background:#000"></video>
 <div id="video-controls" style="display:none">
 <label>Başlanğıc (saniyə): <input id="video-start" type="number" min="0" step="0.1" value="0"></label>
 <label>Son (saniyə): <input id="video-end" type="number" min="0" step="0.1"></label>
