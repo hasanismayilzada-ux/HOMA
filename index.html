@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#03020a">
 <title>HOMA SYSTEM | HASAN ISMAYILZADA</title>
+
 <style>
 :root{--purple:#a000ff;--light:#d99aff;--bg:#03020a;--panel:#090617;--green:#00ff91;--red:#ff365e}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -56,6 +57,7 @@ main{flex:1;min-width:0;padding:16px 22px}
 .page{display:none}
 .page.active{display:block}
 button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;color:white;border-radius:7px;cursor:pointer;margin-top:12px}
+button.action:disabled{opacity:.5;cursor:wait}
 .server-info{margin-top:12px;padding:12px;background:#160a25;border:1px solid #8d00d955;border-radius:7px;font-size:12px;color:#c8b7dc;line-height:2}
 .auth-box{max-width:520px;margin:10px auto;padding:25px;background:#090617;border:1px solid #a000ff88;border-radius:12px;box-shadow:0 0 25px #8500ff22}
 .auth-box h2{color:#d58aff;margin-bottom:10px}
@@ -69,11 +71,13 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 #account-details{display:none;margin-top:18px;padding:15px;border:1px solid #8d00d955;background:#160a25;border-radius:8px;line-height:2;color:#d8c9ec}
 .profile-divider{border:0;border-top:1px solid #8d00d955;margin:20px 0}
 .profile-title{color:#d58aff;margin-bottom:10px}
-#profile-avatar-preview{display:none;width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid #c000ff;margin:15px auto;box-shadow:0 0 18px #a000ff66}
+#profile-avatar-preview{display:none;width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid #c000ff;margin:15px auto;box-shadow:0 0 18px #a000ff66}
+#avatar-file{padding:10px}
 @media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
 @media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}}
 </style>
 </head>
+
 <body>
 <div class="layout">
 <aside class="sidebar">
@@ -82,6 +86,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <h1>HASAN<br>ISMAYILZADA</h1>
 <p>★ HOMA KURUCUSU ★</p>
 </div>
+
 <nav>
 <button class="active" onclick="showPage('home',this)">⌂ Ana Sayfa</button>
 <button onclick="showPage('system',this)">▣ Sistem</button>
@@ -94,6 +99,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <button onclick="showPage('settings',this)">⚙ Parametreler</button>
 <button onclick="showPage('about',this)">ⓘ Hakkında</button>
 </nav>
+
 <div class="founder">
 <strong>HOMA SYSTEM</strong>
 <small>by Hasan Ismayilzada</small>
@@ -116,6 +122,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <p>DAİMA DAHA GÜÇLÜ</p>
 <small>“Teknoloji Gücümüzdür.”<br>— HASAN ISMAYILZADA</small>
 </div>
+
 <div class="panel">
 <h2>▣ SİSTEM BİLGİLERİ</h2>
 <div class="metric">
@@ -129,6 +136,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 </div>
 <div class="wave"><i style="height:20px"></i><i style="height:35px"></i><i style="height:48px"></i><i style="height:24px"></i><i style="height:40px"></i><i style="height:15px"></i><i style="height:32px"></i><i style="height:45px"></i><i style="height:22px"></i><i style="height:38px"></i></div>
 </div>
+
 <div class="panel clock">
 <h2>◷ GERÇEK ZAMAN</h2>
 <div class="time" id="clock">00:00:00</div>
@@ -140,14 +148,20 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <div class="bottom">
 <div class="panel">
 <h2>◎ ŞEBEKE DURUMU</h2>
-<div class="status"><b>Bağlantı:</b> <span id="network-status" class="green">Kontrol ediliyor</span><br><b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br><b>Platform:</b> <span id="platform">Web</span></div>
+<div class="status">
+<b>Bağlantı:</b> <span id="network-status" class="green">Kontrol ediliyor</span><br>
+<b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br>
+<b>Platform:</b> <span id="platform">Web</span>
 </div>
+</div>
+
 <div class="panel">
 <h2>✧ HOMA AI</h2>
 <div class="status"><span class="green">● Arayüz hazır</span><br>HOMA AI modülü</div>
 <div class="wave"><i style="height:20px"></i><i style="height:35px"></i><i style="height:45px"></i><i style="height:18px"></i><i style="height:40px"></i><i style="height:25px"></i><i style="height:48px"></i><i style="height:20px"></i></div>
 <button class="action" onclick="showPage('ai',document.querySelector('nav button:nth-child(7)'))">HOMA AI AÇ</button>
 </div>
+
 <div class="panel">
 <h2>🌐 HOMA DÜNYASI</h2>
 <div class="map">◎</div>
@@ -164,10 +178,13 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <div id="auth-form">
 <label for="full-name">Ad Soyad</label>
 <input id="full-name" type="text" placeholder="Adın ve soyadın">
+
 <label for="email">E-posta</label>
 <input id="email" type="email" placeholder="ornek@email.com" autocomplete="email">
+
 <label for="password">Şifre</label>
 <input id="password" type="password" placeholder="En az 6 karakter" autocomplete="current-password">
+
 <div class="auth-actions">
 <button class="action" onclick="registerUser()">KAYIT OL</button>
 <button class="action" onclick="loginUser()">GİRİŞ YAP</button>
@@ -188,10 +205,14 @@ Ad: <span id="user-name"></span><br>
 <label for="profile-fullname">Ad Soyad</label>
 <input id="profile-fullname" type="text" placeholder="Adın ve soyadın">
 
-<label for="profile-avatar">Profil resmi URL</label>
-<input id="profile-avatar" type="url" placeholder="https://...">
+<label for="avatar-file">PROFİL FOTOĞRAFI SEÇ</label>
+<input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp">
 
 <img id="profile-avatar-preview" alt="Profil fotoğrafı">
+
+<div id="avatar-message" class="auth-message"></div>
+
+<button class="action" id="avatar-upload-button" onclick="uploadAvatar()">FOTOĞRAFI YÜKLE</button>
 
 <button class="action" onclick="HOMA.saveProfile()">PROFİLİ KAYDET</button>
 <div id="profile-message" class="auth-message"></div>
@@ -216,13 +237,38 @@ Son kontrol: <span id="last-check">--</span>
 <button class="action" onclick="HOMA.checkServer()">SERVERİ YENİDEN KONTROL ET</button>
 </section>
 
-<section id="network" class="page panel"><h2>ŞEBEKE MERKEZİ</h2><p>Bu bölüm ağ araçları için ayrılmıştır.</p><div class="server-info">İnternet bağlantısı: <span id="internet-status">Kontrol ediliyor</span></div></section>
-<section id="security" class="page panel"><h2>GÜVENLİK MERKEZİ</h2><p>HOMA güvenlik modülü.</p><p class="status">Güvenlik araçları hazırlanıyor.</p></section>
+<section id="network" class="page panel">
+<h2>ŞEBEKE MERKEZİ</h2>
+<p>Bu bölüm ağ araçları için ayrılmıştır.</p>
+<div class="server-info">İnternet bağlantısı: <span id="internet-status">Kontrol ediliyor</span></div>
+</section>
+
+<section id="security" class="page panel">
+<h2>GÜVENLİK MERKEZİ</h2>
+<p>HOMA güvenlik modülü.</p>
+<p class="status">Güvenlik araçları hazırlanıyor.</p>
+</section>
+
 <section id="programs" class="page panel"><h2>PROGRAMLAR</h2><p>HOMA program merkezi.</p></section>
 <section id="games" class="page panel"><h2>OYUNLAR</h2><p>HOMA oyun merkezi.</p></section>
-<section id="ai" class="page panel"><h2>✧ HOMA AI</h2><p>HOMA yapay zeka merkezi.</p><div class="server-info">HOMA AI arayüzü hazırdır.<br>Gerçek AI modeli henüz bu sunucuya bağlanmamıştır.</div></section>
-<section id="settings" class="page panel"><h2>PARAMETRELER</h2><p>HOMA arayüz ayarları.</p><button class="action" onclick="HOMA.checkServer()">SERVER BAĞLANTISINI KONTROL ET</button></section>
-<section id="about" class="page panel"><h2>HASAN ISMAYILZADA</h2><p>HOMA SYSTEM kurucusu.</p><p>Teknoloji Gücümüzdür.</p></section>
+
+<section id="ai" class="page panel">
+<h2>✧ HOMA AI</h2>
+<p>HOMA yapay zeka merkezi.</p>
+<div class="server-info">HOMA AI arayüzü hazırdır.<br>Gerçek AI modeli henüz bu sunucuya bağlanmamıştır.</div>
+</section>
+
+<section id="settings" class="page panel">
+<h2>PARAMETRELER</h2>
+<p>HOMA arayüz ayarları.</p>
+<button class="action" onclick="HOMA.checkServer()">SERVER BAĞLANTISINI KONTROL ET</button>
+</section>
+
+<section id="about" class="page panel">
+<h2>HASAN ISMAYILZADA</h2>
+<p>HOMA SYSTEM kurucusu.</p>
+<p>Teknoloji Gücümüzdür.</p>
+</section>
 
 <div class="footer">
 <span>HOMA SYSTEM © 2026</span>
@@ -234,6 +280,7 @@ Son kontrol: <span id="last-check">--</span>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/script.js"></script>
+
 <script>
 function showPage(id,button){
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -248,8 +295,8 @@ document.getElementById("platform").textContent=/iPhone|iPad/.test(navigator.use
 
 const SUPABASE_URL="https://dppkeqqfxlezzxjtwgkk.supabase.co";
 const SUPABASE_KEY="sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
-let homaSupabase=null;
 
+let homaSupabase=null;
 window.homaSupabase=null;
 window.homaCurrentUser=null;
 
@@ -261,6 +308,13 @@ box.style.color=isError?"#ff365e":"#00ff91";
 
 function profileMessage(message,isError=false){
 const box=document.getElementById("profile-message");
+if(!box)return;
+box.textContent=message;
+box.style.color=isError?"#ff365e":"#00ff91";
+}
+
+function avatarMessage(message,isError=false){
+const box=document.getElementById("avatar-message");
 if(!box)return;
 box.textContent=message;
 box.style.color=isError?"#ff365e":"#00ff91";
@@ -334,11 +388,70 @@ setAccount(data.user);
 
 async function logoutUser(){
 const {error}=await homaSupabase.auth.signOut();
-
 if(error)return authMessage(error.message,true);
-
 setAccount(null);
 authMessage("Hesabdan çıxış edildi.");
+}
+
+async function uploadAvatar(){
+const user=window.homaCurrentUser;
+const client=window.homaSupabase;
+const fileInput=document.getElementById("avatar-file");
+const button=document.getElementById("avatar-upload-button");
+const file=fileInput.files[0];
+
+if(!user||!client)return avatarMessage("Əvvəlcə hesabına giriş et.",true);
+if(!file)return avatarMessage("Əvvəlcə qalereyadan şəkil seç.",true);
+
+const allowed=["image/jpeg","image/png","image/webp"];
+if(!allowed.includes(file.type))return avatarMessage("Yalnız JPG, PNG və WEBP şəkilləri qəbul edilir.",true);
+
+if(file.size>5*1024*1024)return avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
+
+button.disabled=true;
+avatarMessage("Şəkil HOMA BULUT-a yüklənir...");
+
+try{
+const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+const filePath=user.id+"/avatar."+extension;
+
+const {error:uploadError}=await client.storage
+.from("avatars")
+.upload(filePath,file,{
+upsert:true,
+contentType:file.type,
+cacheControl:"3600"
+});
+
+if(uploadError)throw uploadError;
+
+const {data:urlData}=client.storage
+.from("avatars")
+.getPublicUrl(filePath);
+
+const avatarUrl=urlData.publicUrl+"?v="+Date.now();
+
+const {error:profileError}=await client
+.from("profiles")
+.upsert({
+id:user.id,
+avatar_url:avatarUrl,
+updated_at:new Date().toISOString()
+});
+
+if(profileError)throw profileError;
+
+const preview=document.getElementById("profile-avatar-preview");
+preview.src=avatarUrl;
+preview.style.display="block";
+
+avatarMessage("Profil şəkli uğurla HOMA BULUT-a yükləndi.");
+
+}catch(error){
+avatarMessage("Yükləmə xətası: "+error.message,true);
+}finally{
+button.disabled=false;
+}
 }
 
 async function initHomaAuth(){
@@ -352,7 +465,6 @@ homaSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 window.homaSupabase=homaSupabase;
 
 const {data,error}=await homaSupabase.auth.getSession();
-
 if(error)throw error;
 
 setAccount(data.session?.user||null);
@@ -368,21 +480,30 @@ authMessage("Bağlantı xətası: "+error.message,true);
 }
 }
 
-document.getElementById("profile-avatar").addEventListener("input",function(){
+document.getElementById("avatar-file").addEventListener("change",function(){
+const file=this.files[0];
 const preview=document.getElementById("profile-avatar-preview");
-const url=this.value.trim();
 
-if(url){
-preview.src=url;
-preview.style.display="block";
-}else{
-preview.removeAttribute("src");
+if(!file){
 preview.style.display="none";
+return;
 }
-});
 
-document.getElementById("profile-avatar-preview").addEventListener("error",function(){
-this.style.display="none";
+if(!file.type.startsWith("image/")){
+avatarMessage("Zəhmət olmasa şəkil faylı seç.",true);
+this.value="";
+return;
+}
+
+if(file.size>5*1024*1024){
+avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
+this.value="";
+return;
+}
+
+preview.src=URL.createObjectURL(file);
+preview.style.display="block";
+avatarMessage("Şəkil seçildi. İndi FOTOĞRAFI YÜKLE düyməsinə bas.");
 });
 
 initHomaAuth();
