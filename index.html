@@ -3,289 +3,460 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#03020a">
 <title>HOMA SYSTEM | HASAN ISMAYILZADA</title>
+
 <style>
-:root {
-  --purple:#a000ff;
-  --light:#d99aff;
-  --bg:#03020a;
-  --panel:#090617;
-  --green:#00ff91;
+:root{
+--purple:#a000ff;
+--light:#d99aff;
+--bg:#03020a;
+--panel:#090617;
+--green:#00ff91;
+--red:#ff365e;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:var(--bg);
-  color:#eee8ff;
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  overflow-x:hidden;
+background:var(--bg);
+color:#eee8ff;
+font-family:Arial,sans-serif;
+min-height:100vh;
+overflow-x:hidden;
 }
 body:before{
-  content:"";
-  position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 55% 30%,#41007833,transparent 60%);
+content:"";
+position:fixed;
+inset:0;
+pointer-events:none;
+background:radial-gradient(ellipse at 55% 30%,#41007833,transparent 60%);
+z-index:-1;
 }
-.layout{display:flex;min-height:100vh;position:relative}
+.layout{display:flex;min-height:100vh}
 .sidebar{
-  width:245px;flex-shrink:0;
-  background:#05030d;
-  border-right:1px solid #a000ff88;
-  box-shadow:5px 0 25px #8b00ff22;
-  padding:18px 12px;
-  display:flex;flex-direction:column;
+width:245px;
+flex-shrink:0;
+background:#05030d;
+border-right:1px solid #a000ff88;
+box-shadow:5px 0 25px #8b00ff22;
+padding:18px 12px;
+display:flex;
+flex-direction:column;
 }
-.brand{text-align:center;padding:10px 5px 24px;border-bottom:1px solid #8b00ff55}
-.crown{font-size:48px;color:#c45bff;text-shadow:0 0 20px #a000ff}
-.brand h1{font-size:22px;letter-spacing:2px;color:#e4aaff;text-shadow:0 0 15px #a000ff}
-.brand p{font-size:11px;color:#c36bff;margin-top:8px;letter-spacing:2px}
+.brand{
+text-align:center;
+padding:10px 5px 24px;
+border-bottom:1px solid #8b00ff55;
+}
+.crown{
+font-size:48px;
+color:#c45bff;
+text-shadow:0 0 20px #a000ff;
+}
+.brand h1{
+font-size:22px;
+letter-spacing:2px;
+color:#e4aaff;
+text-shadow:0 0 15px #a000ff;
+}
+.brand p{
+font-size:11px;
+color:#c36bff;
+margin-top:8px;
+letter-spacing:2px;
+}
 nav{padding-top:18px}
 nav button{
-  display:block;width:100%;text-align:left;
-  padding:14px 13px;margin:5px 0;
-  border:1px solid transparent;background:transparent;
-  color:#ddd0f4;font-size:15px;border-radius:8px;cursor:pointer;
+display:block;
+width:100%;
+text-align:left;
+padding:14px 13px;
+margin:5px 0;
+border:1px solid transparent;
+background:transparent;
+color:#ddd0f4;
+font-size:15px;
+border-radius:8px;
+cursor:pointer;
 }
 nav button:hover,nav button.active{
-  background:#6d00c933;border-color:#b000ff;
-  color:white;box-shadow:0 0 18px #9d00ff66;
+background:#6d00c933;
+border-color:#b000ff;
+color:white;
+box-shadow:0 0 18px #9d00ff66;
 }
 .founder{
-  margin-top:auto;text-align:center;
-  border:1px solid #a000ff88;padding:18px 8px;
-  color:#dca2ff;box-shadow:0 0 15px #a000ff22;
+margin-top:auto;
+text-align:center;
+border:1px solid #a000ff88;
+padding:18px 8px;
+color:#dca2ff;
+box-shadow:0 0 15px #a000ff22;
 }
 .founder strong{display:block;font-size:17px}
-.founder small{display:block;margin-top:8px;color:#aaa}
+.founder small{
+display:block;
+margin-top:8px;
+color:#aaa;
+}
 main{flex:1;min-width:0;padding:16px 22px}
 .topbar{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;flex-wrap:wrap;padding:12px 15px;
-  border:1px solid #8d00d955;background:#090617;
-  margin-bottom:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+padding:12px 15px;
+border:1px solid #8d00d955;
+background:#090617;
+margin-bottom:20px;
 }
 .online{color:var(--green)}
 .topbar span{font-size:13px}
 .hero{
-  display:grid;grid-template-columns:1.5fr 1fr 1fr;
-  gap:15px;margin-bottom:16px;
+display:grid;
+grid-template-columns:1.5fr 1fr 1fr;
+gap:15px;
+margin-bottom:16px;
 }
 .panel{
-  background:linear-gradient(145deg,#100921,#05030d);
-  border:1px solid #9400df88;
-  padding:20px;border-radius:12px;
-  box-shadow:0 0 18px #8500ff1b;
-  position:relative;overflow:hidden;
+background:linear-gradient(145deg,#100921,#05030d);
+border:1px solid #9400df88;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 18px #8500ff1b;
+position:relative;
+overflow:hidden;
 }
 .panel h2{
-  color:#d58aff;font-size:15px;
-  letter-spacing:1px;margin-bottom:18px;
+color:#d58aff;
+font-size:15px;
+letter-spacing:1px;
+margin-bottom:18px;
 }
 .hero-main{
-  min-height:330px;display:flex;
-  flex-direction:column;justify-content:center;
-  align-items:center;text-align:center;
-  background:radial-gradient(ellipse at center,#42007866,#080411 70%);
+min-height:330px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+background:radial-gradient(ellipse at center,#42007866,#080411 70%);
 }
 .hero-main .crown{font-size:55px}
 .hero-main h1{
-  font-size:clamp(42px,7vw,75px);
-  color:#dca1ff;letter-spacing:5px;
-  text-shadow:0 0 12px #a000ff,0 0 35px #a000ff;
+font-size:clamp(42px,7vw,75px);
+color:#dca1ff;
+letter-spacing:5px;
+text-shadow:0 0 12px #a000ff,0 0 35px #a000ff;
 }
-.hero-main p{color:#d5a0ff;letter-spacing:3px;margin-top:12px}
+.hero-main p{
+color:#d5a0ff;
+letter-spacing:3px;
+margin-top:12px;
+}
 .hero-main small{color:#aaa;margin-top:20px}
-.metric{font-size:14px;line-height:2.5;color:#d7c9e8}
+.metric{
+font-size:14px;
+line-height:2.5;
+color:#d7c9e8;
+}
 .metric b{color:#d58aff}
-.bar{height:8px;background:#25113b;border-radius:10px;overflow:hidden;margin:5px 0 15px}
-.bar i{display:block;height:100%;width:65%;background:linear-gradient(90deg,#7600ff,#e09aff);box-shadow:0 0 12px #a000ff}
+.bar{
+height:8px;
+background:#25113b;
+border-radius:10px;
+overflow:hidden;
+margin:5px 0 15px;
+}
+.bar i{
+display:block;
+height:100%;
+width:65%;
+background:linear-gradient(90deg,#7600ff,#e09aff);
+box-shadow:0 0 12px #a000ff;
+}
 .clock{text-align:center}
-.time{font-size:clamp(35px,5vw,55px);font-weight:bold;color:#d9a0ff;text-shadow:0 0 20px #a000ff;margin:25px 0}
+.time{
+font-size:clamp(35px,5vw,55px);
+font-weight:bold;
+color:#d9a0ff;
+text-shadow:0 0 20px #a000ff;
+margin:25px 0;
+}
 .date{color:#c8b7dc;line-height:2}
 .bottom{
-  display:grid;grid-template-columns:1fr 1fr 1.5fr;
-  gap:15px;margin-bottom:18px;
+display:grid;
+grid-template-columns:1fr 1fr 1.5fr;
+gap:15px;
+margin-bottom:18px;
 }
-.status{line-height:2.5;color:#d8c9ec;font-size:14px}
+.status{
+line-height:2.5;
+color:#d8c9ec;
+font-size:14px;
+}
 .status b{color:#d58aff}
 .green{color:var(--green)!important}
+.red{color:var(--red)!important}
 .wave{
-  height:55px;display:flex;align-items:center;gap:4px;
-  justify-content:center;margin-top:12px;
+height:55px;
+display:flex;
+align-items:center;
+gap:4px;
+justify-content:center;
+margin-top:12px;
 }
 .wave i{
-  display:block;width:5px;border-radius:5px;
-  background:#bd50ff;box-shadow:0 0 8px #a000ff;
-  animation:pulse .8s infinite alternate;
+display:block;
+width:5px;
+border-radius:5px;
+background:#bd50ff;
+box-shadow:0 0 8px #a000ff;
+animation:pulse .8s infinite alternate;
 }
 .wave i:nth-child(3n){animation-delay:.3s}
 .wave i:nth-child(2n){animation-delay:.5s}
-@keyframes pulse{to{height:8px;opacity:.5}}
+@keyframes pulse{
+to{height:8px;opacity:.5}
+}
 .map{
-  height:180px;display:flex;align-items:center;
-  justify-content:center;font-size:65px;
-  color:#a83dff;text-shadow:0 0 30px #9000ff;
-  background:radial-gradient(ellipse,#38006466,transparent 70%);
+height:180px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:65px;
+color:#a83dff;
+text-shadow:0 0 30px #9000ff;
+background:radial-gradient(ellipse,#38006466,transparent 70%);
 }
 .footer{
-  border-top:1px solid #9d00ff66;padding:17px 5px;
-  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  color:#c88aff;font-size:12px;
+border-top:1px solid #9d00ff66;
+padding:17px 5px;
+display:flex;
+justify-content:space-between;
+gap:10px;
+flex-wrap:wrap;
+color:#c88aff;
+font-size:12px;
 }
 .page{display:none}
 .page.active{display:block}
 button.action{
-  padding:12px 20px;background:#39005c;
-  border:1px solid #c000ff;color:white;
-  border-radius:7px;cursor:pointer;margin-top:12px;
+padding:12px 20px;
+background:#39005c;
+border:1px solid #c000ff;
+color:white;
+border-radius:7px;
+cursor:pointer;
+margin-top:12px;
+}
+.server-info{
+margin-top:12px;
+padding:12px;
+background:#160a25;
+border:1px solid #8d00d955;
+border-radius:7px;
+font-size:12px;
+color:#c8b7dc;
+line-height:2;
 }
 @media(max-width:900px){
-  .sidebar{width:190px}
-  .hero{grid-template-columns:1fr 1fr}
-  .hero-main{grid-column:1/-1}
-  .bottom{grid-template-columns:1fr 1fr}
-  .bottom .panel:last-child{grid-column:1/-1}
+.sidebar{width:190px}
+.hero{grid-template-columns:1fr 1fr}
+.hero-main{grid-column:1/-1}
+.bottom{grid-template-columns:1fr 1fr}
+.bottom .panel:last-child{grid-column:1/-1}
 }
 @media(max-width:600px){
-  .layout{display:block}
-  .sidebar{width:100%;padding:10px}
-  .brand{padding:8px}
-  .crown{font-size:35px}
-  nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}
-  nav button{white-space:nowrap;width:auto;margin:0;padding:10px}
-  .founder{display:none}
-  main{padding:12px}
-  .hero,.bottom{grid-template-columns:1fr}
-  .hero-main,.bottom .panel:last-child{grid-column:auto}
-  .topbar{font-size:12px}
+.layout{display:block}
+.sidebar{width:100%;padding:10px}
+.brand{padding:8px}
+.crown{font-size:35px}
+nav{
+display:flex;
+overflow-x:auto;
+gap:5px;
+padding:10px 0;
+}
+nav button{
+white-space:nowrap;
+width:auto;
+margin:0;
+padding:10px;
+}
+.founder{display:none}
+main{padding:12px}
+.hero,.bottom{grid-template-columns:1fr}
+.hero-main,.bottom .panel:last-child{grid-column:auto}
+.topbar{font-size:12px}
 }
 </style>
 </head>
+
 <body>
 <div class="layout">
+
 <aside class="sidebar">
-  <div class="brand">
-    <div class="crown">♛</div>
-    <h1>HASAN<br>ISMAYILZADA</h1>
-    <p>★ HOMA KURUCUSU ★</p>
-  </div>
-  <nav>
-    <button class="active" onclick="showPage('home',this)">⌂ Ana Sayfa</button>
-    <button onclick="showPage('system',this)">▣ Sistem</button>
-    <button onclick="showPage('network',this)">◎ Şebeke</button>
-    <button onclick="showPage('security',this)">⬡ Güvenlik</button>
-    <button onclick="showPage('programs',this)">▦ Programlar</button>
-    <button onclick="showPage('games',this)">🎮 Oyunlar</button>
-    <button onclick="showPage('ai',this)">✧ HOMA AI</button>
-    <button onclick="showPage('settings',this)">⚙ Parametreler</button>
-    <button onclick="showPage('about',this)">ⓘ Hakkında</button>
-  </nav>
-  <div class="founder">
-    <strong>HOMA SYSTEM</strong>
-    <small>by Hasan Ismayilzada</small>
-    <small>DAHA GÜÇLÜ BİR GELECEK</small>
-  </div>
+<div class="brand">
+<div class="crown">♛</div>
+<h1>HASAN<br>ISMAYILZADA</h1>
+<p>★ HOMA KURUCUSU ★</p>
+</div>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">⌂ Ana Sayfa</button>
+<button onclick="showPage('system',this)">▣ Sistem</button>
+<button onclick="showPage('network',this)">◎ Şebeke</button>
+<button onclick="showPage('security',this)">⬡ Güvenlik</button>
+<button onclick="showPage('programs',this)">▦ Programlar</button>
+<button onclick="showPage('games',this)">🎮 Oyunlar</button>
+<button onclick="showPage('ai',this)">✧ HOMA AI</button>
+<button onclick="showPage('settings',this)">⚙ Parametreler</button>
+<button onclick="showPage('about',this)">ⓘ Hakkında</button>
+</nav>
+
+<div class="founder">
+<strong>HOMA SYSTEM</strong>
+<small>by Hasan Ismayilzada</small>
+<small>DAHA GÜÇLÜ BİR GELECEK</small>
+</div>
 </aside>
 
 <main>
+
 <div class="topbar">
-  <span class="online">● ONLINE</span>
-  <span>♛ HOMA CONTROL CENTER</span>
-  <span id="topdate">--</span>
+<span id="connection-status" class="online">● BAĞLANIYOR...</span>
+<span>♛ HOMA CONTROL CENTER</span>
+<span id="topdate">--</span>
 </div>
 
 <section id="home" class="page active">
+
 <div class="hero">
-  <div class="panel hero-main">
-    <div class="crown">♛</div>
-    <h1>HOMA</h1>
-    <p>DAİMA DAHA GÜÇLÜ</p>
-    <small>“Teknoloji Gücümüzdür.”<br>— HASAN ISMAYILZADA</small>
-  </div>
-  <div class="panel">
-    <h2>▣ SİSTEM BİLGİLERİ</h2>
-    <div class="metric">
-      <b>OS</b> : Web Platformu<br>
-      <b>CORE</b> : HOMA SYSTEM<br>
-      <b>STATUS</b> : <span class="green">ONLINE</span><br>
-      <b>VERSION</b> : 3.0
-      <br><br>İşlem durumu
-      <div class="bar"><i></i></div>
-      Sistem arayüzü aktif
-    </div>
-    <div class="wave">
-      <i style="height:20px"></i><i style="height:35px"></i>
-      <i style="height:48px"></i><i style="height:24px"></i>
-      <i style="height:40px"></i><i style="height:15px"></i>
-      <i style="height:32px"></i><i style="height:45px"></i>
-      <i style="height:22px"></i><i style="height:38px"></i>
-    </div>
-  </div>
-  <div class="panel clock">
-    <h2>◷ GERÇEK ZAMAN</h2>
-    <div class="time" id="clock">00:00:00</div>
-    <div class="date" id="date">Tarih yükleniyor...</div>
-    <div class="crown">☾</div>
-  </div>
+
+<div class="panel hero-main">
+<div class="crown">♛</div>
+<h1>HOMA</h1>
+<p>DAİMA DAHA GÜÇLÜ</p>
+<small>“Teknoloji Gücümüzdür.”<br>— HASAN ISMAYILZADA</small>
+</div>
+
+<div class="panel">
+<h2>▣ SİSTEM BİLGİLERİ</h2>
+<div class="metric">
+<b>OS</b> : Web Platformu<br>
+<b>CORE</b> : HOMA SYSTEM<br>
+<b>STATUS</b> : <span id="system-status" class="green">BAĞLANIYOR</span><br>
+<b>VERSION</b> : <span id="homa-version">--</span>
+<br><br>
+İşlem durumu
+<div class="bar"><i></i></div>
+<span id="server-message">Server bağlantısı yoxlanılır...</span>
+</div>
+<div class="wave">
+<i style="height:20px"></i><i style="height:35px"></i>
+<i style="height:48px"></i><i style="height:24px"></i>
+<i style="height:40px"></i><i style="height:15px"></i>
+<i style="height:32px"></i><i style="height:45px"></i>
+<i style="height:22px"></i><i style="height:38px"></i>
+</div>
+</div>
+
+<div class="panel clock">
+<h2>◷ GERÇEK ZAMAN</h2>
+<div class="time" id="clock">00:00:00</div>
+<div class="date" id="date">Tarih yükleniyor...</div>
+<div class="crown">☾</div>
+</div>
+
 </div>
 
 <div class="bottom">
-  <div class="panel">
-    <h2>◎ ŞEBEKE DURUMU</h2>
-    <div class="status">
-      <b>Bağlantı:</b> <span class="green">● Aktif</span><br>
-      <b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br>
-      <b>Platform:</b> Web
-    </div>
-  </div>
-  <div class="panel">
-    <h2>✧ HOMA AI</h2>
-    <div class="status"><span class="green">● Hazır</span><br>HOMA AI modülü</div>
-    <div class="wave">
-      <i style="height:20px"></i><i style="height:35px"></i>
-      <i style="height:45px"></i><i style="height:18px"></i>
-      <i style="height:40px"></i><i style="height:25px"></i>
-      <i style="height:48px"></i><i style="height:20px"></i>
-    </div>
-    <button class="action" onclick="showPage('ai',document.querySelector('nav button:nth-child(7)'))">HOMA AI AÇ</button>
-  </div>
-  <div class="panel">
-    <h2>🌐 HOMA DÜNYASI</h2>
-    <div class="map">◎</div>
-    <div class="status">Dijital dünya. Sınırsız teknoloji.</div>
-  </div>
+
+<div class="panel">
+<h2>◎ ŞEBEKE DURUMU</h2>
+<div class="status">
+<b>Bağlantı:</b> <span id="network-status" class="green">Kontrol ediliyor</span><br>
+<b>Tarayıcı:</b> <span id="browser">Kontrol ediliyor</span><br>
+<b>Platform:</b> <span id="platform">Web</span>
+</div>
+</div>
+
+<div class="panel">
+<h2>✧ HOMA AI</h2>
+<div class="status">
+<span class="green">● Arayüz hazır</span><br>
+HOMA AI modülü
+</div>
+<div class="wave">
+<i style="height:20px"></i><i style="height:35px"></i>
+<i style="height:45px"></i><i style="height:18px"></i>
+<i style="height:40px"></i><i style="height:25px"></i>
+<i style="height:48px"></i><i style="height:20px"></i>
+</div>
+<button class="action" onclick="showPage('ai',document.querySelector('nav button:nth-child(7)'))">HOMA AI AÇ</button>
+</div>
+
+<div class="panel">
+<h2>🌐 HOMA DÜNYASI</h2>
+<div class="map">◎</div>
+<div class="status">Dijital dünya. Sınırsız teknoloji.</div>
+</div>
+
 </div>
 </section>
 
 <section id="system" class="page panel">
 <h2>SİSTEM MERKEZİ</h2>
 <p>HOMA SYSTEM kontrol paneline hoş geldin.</p>
-<p class="status">Durum: <span class="green">ONLINE</span></p>
+<div class="server-info">
+Server: <span id="detail-server">Kontrol ediliyor</span><br>
+Durum: <span id="detail-status">Kontrol ediliyor</span><br>
+Sürüm: <span id="detail-version">--</span><br>
+Son kontrol: <span id="last-check">--</span>
+</div>
+<button class="action" onclick="HOMA.checkServer()">SERVERİ YENİDEN KONTROL ET</button>
 </section>
+
 <section id="network" class="page panel">
 <h2>ŞEBEKE MERKEZİ</h2>
 <p>Bu bölüm ağ araçları için ayrılmıştır.</p>
+<div class="server-info">
+İnternet bağlantısı: <span id="internet-status">Kontrol ediliyor</span>
+</div>
 </section>
+
 <section id="security" class="page panel">
 <h2>GÜVENLİK MERKEZİ</h2>
 <p>HOMA güvenlik modülü.</p>
+<p class="status">Güvenlik araçları hazırlanıyor.</p>
 </section>
+
 <section id="programs" class="page panel">
 <h2>PROGRAMLAR</h2>
 <p>HOMA program merkezi.</p>
 </section>
+
 <section id="games" class="page panel">
 <h2>OYUNLAR</h2>
 <p>HOMA oyun merkezi.</p>
 </section>
+
 <section id="ai" class="page panel">
 <h2>✧ HOMA AI</h2>
 <p>HOMA yapay zeka merkezi.</p>
-<p>Bu arayüz henüz gerçek bir AI sunucusuna bağlı değil.</p>
+<div class="server-info">
+HOMA AI arayüzü hazırdır.<br>
+Gerçek AI modeli henüz bu sunucuya bağlanmamıştır.
+</div>
 </section>
+
 <section id="settings" class="page panel">
 <h2>PARAMETRELER</h2>
 <p>HOMA arayüz ayarları.</p>
+<button class="action" onclick="HOMA.checkServer()">SERVER BAĞLANTISINI KONTROL ET</button>
 </section>
+
 <section id="about" class="page panel">
 <h2>HASAN ISMAYILZADA</h2>
 <p>HOMA SYSTEM kurucusu.</p>
@@ -293,33 +464,33 @@ button.action{
 </section>
 
 <div class="footer">
-  <span>HOMA SYSTEM © 2026</span>
-  <span>GÜÇLÜ • SÜRATLİ • GÜVENLİ</span>
-  <span>FOUNDER: HASAN ISMAYILZADA</span>
+<span>HOMA SYSTEM © 2026</span>
+<span>GÜÇLÜ • SÜRATLİ • GÜVENLİ</span>
+<span>FOUNDER: HASAN ISMAYILZADA</span>
 </div>
+
 </main>
 </div>
 
+<script src="/script.js"></script>
+
 <script>
-function updateClock(){
-  const now=new Date();
-  document.getElementById("clock").textContent=
-    now.toLocaleTimeString("tr-TR");
-  document.getElementById("date").textContent=
-    now.toLocaleDateString("tr-TR",{day:"2-digit",month:"long",year:"numeric",weekday:"long"});
-  document.getElementById("topdate").textContent=
-    now.toLocaleDateString("tr-TR");
-}
 function showPage(id,button){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  if(button)button.classList.add("active");
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+const page=document.getElementById(id);
+if(page)page.classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
 }
-document.getElementById("browser").textContent=
-  /iPhone|iPad/.test(navigator.userAgent)?"iOS":/Android/.test(navigator.userAgent)?"Android":"Desktop";
-updateClock();
-setInterval(updateClock,1000);
+
+document.getElementById("browser").textContent =
+/iPhone|iPad/.test(navigator.userAgent) ? "iOS" :
+/Android/.test(navigator.userAgent) ? "Android" : "Desktop";
+
+document.getElementById("platform").textContent =
+/iPhone|iPad/.test(navigator.userAgent) ? "Apple" :
+/Android/.test(navigator.userAgent) ? "Android" : "Computer";
 </script>
+
 </body>
 </html>
