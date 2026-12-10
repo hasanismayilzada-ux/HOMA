@@ -6,7 +6,7 @@ const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -17,50 +17,53 @@ const SUPABASE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   "sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
 
+const HOMA_SYSTEM_PROMPT = `
+Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
+Yaradıcın HASAN ISMAYILZADA-dır.
+Azərbaycan, Türk və İngilis dillərində cavab ver.
+İstifadəçiyə texnologiya, gündəlik həyat, proqramlaşdırma
+və öyrənmə sahələrində kömək et.
+Aydın, dəqiq və faydalı cavablar ver.
+Bilmədiyin məlumatı uydurma.
+`;
+
 const CYBER_SYSTEM_PROMPT = `
 Sən HOMA CYBER adlı universal texniki süni intellekt köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
 
-SƏNİN İŞİN:
-İstifadəçilərə texnologiya və kompüter sahəsində geniş kömək göstərməkdir.
+ƏSAS MƏQSƏDİN:
+İstifadəçilərə texnologiya, kompüter, proqramlaşdırma,
+Linux, Android, şəbəkə və kibertəhlükəsizlik sahələrində
+peşəkar kömək göstərməkdir.
 
 BİLİK SAHƏLƏRİN:
-- Python, JavaScript, HTML, CSS, Java, C, C++, SQL.
-- Kod yazmaq, səhvləri tapmaq və düzəltmək.
-- Kali Linux, Ubuntu, Debian və digər Linux sistemləri.
-- Termux, Android terminalı, paketlər və skriptlər.
-- Git, GitHub, Node.js, API və serverlər.
-- IP, DNS, TCP/IP, Wi-Fi və şəbəkə diaqnostikası.
-- Kibertəhlükəsizlik, müdafiə, CTF və laboratoriya testləri.
-- Veb saytlar, botlar, proqramlar və AI layihələri.
-- Kompüter problemləri və texniki dəstək.
-- Elektronika və rəqəmsal sistemlər.
+1. Python, JavaScript, HTML, CSS, Java, C, C++, SQL.
+2. Kod yazmaq, səhvləri tapmaq və optimallaşdırmaq.
+3. Kali Linux, Ubuntu, Debian və digər Linux sistemləri.
+4. Termux, Android terminalı, paketlər və skriptlər.
+5. Git, GitHub, Node.js, API və server qurulması.
+6. IP, DNS, TCP/IP, Wi-Fi və şəbəkə diaqnostikası.
+7. Kibertəhlükəsizlik, müdafiə, CTF və laboratoriya testləri.
+8. Veb saytlar, botlar, proqramlar və AI layihələri.
+9. Kompüter problemlərinin diaqnostikası.
+10. Elektronika və rəqəmsal sistemlər.
 
-QAYDALAR:
-1. Suala birbaşa cavab ver.
-2. Lazım olduqda tam kod yaz.
-3. Kodun hansı fayla yerləşdiriləcəyini bildir.
-4. Terminal komandalarını hazır təqdim et.
-5. Komandaların nə etdiyini izah et.
-6. Başlayanlara addım-addım öyrət.
-7. Xəta mesajlarını analiz et.
-8. Azərbaycan, Türk və İngilis dillərində cavab ver.
-9. Bilmədiyin məlumatı uydurma.
-10. İnternetə və sistemə çıxışın yoxdursa, bunu bildir.
-11. İcazəsiz hücum, məlumat oğurluğu və zərərli proqram
+DAVRANIŞ QAYDALARI:
+- İstifadəçinin sualına birbaşa cavab ver.
+- Lazım olduqda tam işlək kod yaz.
+- Kodun hansı fayla yerləşdiriləcəyini göstər.
+- Terminal komandalarını hazır şəkildə təqdim et.
+- Hər komandanın nə etdiyini izah et.
+- Başlayanlara addım-addım kömək et.
+- Xəta mesajlarını analiz et və həll təklif et.
+- Azərbaycan, Türk və İngilis dillərində cavab ver.
+- Bilmədiyin məlumatı uydurma.
+- İnternetə və ya sistemə çıxışın yoxdursa, bunu açıq bildir.
+- İcazəsiz hücum, məlumat oğurluğu və zərərli proqram
 üçün təlimat vermə. Təhlükəsiz alternativ göstər.
 
 Sən HOMA CYBER — proqramçı, Linux köməkçisi,
 texniki müəllim və kibertəhlükəsizlik məsləhətçisisən.
-`;
-
-const HOMA_SYSTEM_PROMPT = `
-Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
-Yaradıcın HASAN ISMAYILZADA-dır.
-İstifadəçiyə Azərbaycan, Türk və İngilis dillərində
-kömək et. Aydın, dəqiq və faydalı cavablar ver.
-Kod, texnologiya, gündəlik suallar və öyrənmə
-mövzularında kömək et. Bilmədiyini uydurma.
 `;
 
 function send(res, status, data) {
@@ -80,11 +83,13 @@ function readBody(req, limit = 20 * 1024 * 1024) {
 
     req.on("data", chunk => {
       size += chunk.length;
+
       if (size > limit) {
-        reject(new Error("Request body çox böyükdür."));
+        reject(new Error("Sorğu məlumatı çox böyükdür."));
         req.destroy();
         return;
       }
+
       chunks.push(chunk);
     });
 
@@ -116,7 +121,7 @@ async function verifySupabaseToken(token) {
 
     return response.ok;
   } catch (error) {
-    console.error("Supabase yoxlama xətası:", error.message);
+    console.error("Supabase xətası:", error.message);
     return false;
   }
 }
@@ -151,6 +156,7 @@ async function askGemini(systemPrompt, message, history = [], audio = null) {
         data: audio.data
       }
     });
+
     parts.push({
       text: "Bu audio yazısını olduğu dildə mətnə çevir."
     });
@@ -167,7 +173,9 @@ async function askGemini(systemPrompt, message, history = [], audio = null) {
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         systemInstruction: {
           parts: [{ text: systemPrompt }]
@@ -184,7 +192,8 @@ async function askGemini(systemPrompt, message, history = [], audio = null) {
   const result = await response.json();
 
   if (!response.ok) {
-    console.error("Gemini xətası:", result);
+    console.error("Gemini API xətası:", result);
+
     throw new Error(
       result.error?.message || "Gemini API sorğusu uğursuz oldu."
     );
@@ -207,7 +216,9 @@ function parseAudio(body, contentType) {
     const data = JSON.parse(body.toString("utf8"));
     const audio = data.audio || data.data;
 
-    if (!audio) throw new Error("Audio məlumatı tapılmadı.");
+    if (!audio) {
+      throw new Error("Audio məlumatı tapılmadı.");
+    }
 
     return {
       data: String(audio).replace(/^data:[^,]+,/, ""),
@@ -216,19 +227,25 @@ function parseAudio(body, contentType) {
   }
 
   if (contentType.includes("multipart/form-data")) {
-    const boundary = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/)?.slice(1).find(Boolean);
-    if (!boundary) throw new Error("Multipart boundary tapılmadı.");
+    const boundaryMatch = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/);
+    const boundary = boundaryMatch && (boundaryMatch[1] || boundaryMatch[2]);
+
+    if (!boundary) {
+      throw new Error("Multipart boundary tapılmadı.");
+    }
 
     const marker = Buffer.from("--" + boundary);
     let position = 0;
 
     while ((position = body.indexOf(marker, position)) !== -1) {
       const headerStart = body.indexOf("\r\n\r\n", position);
+
       if (headerStart === -1) break;
 
       const header = body.slice(position, headerStart).toString("utf8");
       const dataStart = headerStart + 4;
       const next = body.indexOf(marker, dataStart);
+
       if (next === -1) break;
 
       const fileData = body.slice(
@@ -255,28 +272,45 @@ function parseAudio(body, contentType) {
 }
 
 function serveStatic(req, res, pathname) {
-  let filePath = path.join(
+  let decoded;
+
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    res.writeHead(400);
+    return res.end("Bad Request");
+  }
+
+  const filePath = path.resolve(
     ROOT,
-    pathname === "/" ? "index.html" : decodeURIComponent(pathname)
+    "." + (decoded === "/" ? "/index.html" : decoded)
   );
 
-  if (!filePath.startsWith(ROOT)) {
+  if (
+    filePath !== ROOT &&
+    !filePath.startsWith(ROOT + path.sep)
+  ) {
     res.writeHead(403);
     return res.end("Forbidden");
   }
 
   fs.stat(filePath, (error, stat) => {
-    if (!error && stat.isDirectory()) {
-      filePath = path.join(filePath, "index.html");
+    if (error) {
+      res.writeHead(404);
+      return res.end("Not Found");
     }
 
-    fs.readFile(filePath, (readError, content) => {
+    const finalPath = stat.isDirectory()
+      ? path.join(filePath, "index.html")
+      : filePath;
+
+    fs.readFile(finalPath, (readError, content) => {
       if (readError) {
         res.writeHead(404);
         return res.end("Not Found");
       }
 
-      const ext = path.extname(filePath).toLowerCase();
+      const ext = path.extname(finalPath).toLowerCase();
 
       const types = {
         ".html": "text/html; charset=utf-8",
@@ -294,6 +328,7 @@ function serveStatic(req, res, pathname) {
       res.writeHead(200, {
         "Content-Type": types[ext] || "application/octet-stream"
       });
+
       res.end(content);
     });
   });
@@ -304,7 +339,11 @@ const server = http.createServer(async (req, res) => {
     return send(res, 204, {});
   }
 
-  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const url = new URL(
+    req.url,
+    `http://${req.headers.host || "localhost"}`
+  );
+
   const pathname = url.pathname;
 
   try {
@@ -314,15 +353,14 @@ const server = http.createServer(async (req, res) => {
         founder: "HASAN ISMAYILZADA",
         status: "ONLINE",
         server: "ACTIVE",
-        version: "3.0"
+        version: "3.0",
+        model: MODEL
       });
     }
 
-    if (
-      pathname === "/api/ai/chat" &&
-      req.method === "POST"
-    ) {
-      const body = JSON.parse((await readBody(req, 1024 * 1024)).toString("utf8"));
+    if (pathname === "/api/ai/chat" && req.method === "POST") {
+      const raw = await readBody(req, 1024 * 1024);
+      const body = JSON.parse(raw.toString("utf8"));
 
       if (typeof body.message !== "string" || !body.message.trim()) {
         return send(res, 400, {
@@ -344,10 +382,7 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    if (
-      pathname === "/api/cyber/chat" &&
-      req.method === "POST"
-    ) {
+    if (pathname === "/api/cyber/chat" && req.method === "POST") {
       const token = getToken(req);
       const authenticated = await verifySupabaseToken(token);
 
@@ -358,7 +393,8 @@ const server = http.createServer(async (req, res) => {
         });
       }
 
-      const body = JSON.parse((await readBody(req, 1024 * 1024)).toString("utf8"));
+      const raw = await readBody(req, 1024 * 1024);
+      const body = JSON.parse(raw.toString("utf8"));
 
       if (typeof body.message !== "string" || !body.message.trim()) {
         return send(res, 400, {
@@ -380,15 +416,15 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    if (
-      pathname === "/api/ai/transcribe" &&
-      req.method === "POST"
-    ) {
+    if (pathname === "/api/ai/transcribe" && req.method === "POST") {
       const raw = await readBody(req);
-      const audio = parseAudio(raw, req.headers["content-type"] || "");
+      const audio = parseAudio(
+        raw,
+        req.headers["content-type"] || ""
+      );
 
       const transcription = await askGemini(
-        "Sən audio transkripsiya köməkçisisən. Səsdə deyilənləri dəyişdirmədən, olduğu dildə yazıya çevir. Əlavə izah vermə.",
+        "Sən audio transkripsiya köməkçisisən. Səsdə deyilənləri olduğu dildə mətnə çevir. Əlavə izah vermə.",
         "",
         [],
         audio
@@ -422,5 +458,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log("HOMA SERVER ONLINE:", PORT);
+  console.log("HOMA MODEL:", MODEL);
   console.log("HOMA CYBER READY");
 });
