@@ -177,13 +177,16 @@ button.action:disabled{opacity:.5;cursor:wait}
 
 <div id="auth-form">
 <label for="full-name">Ad Soyad</label>
-<input id="full-name" type="text" placeholder="Adın ve soyadın">
+<input id="full-name" type="text" placeholder="Adın ve soyadın" autocomplete="name">
+
+<label for="register-username">Kullanıcı Adı</label>
+<input id="register-username" type="text" placeholder="Örn: hasan123" autocomplete="username">
 
 <label for="email">E-posta</label>
 <input id="email" type="email" placeholder="ornek@email.com" autocomplete="email">
 
 <label for="password">Şifre</label>
-<input id="password" type="password" placeholder="En az 6 karakter" autocomplete="current-password">
+<input id="password" type="password" placeholder="En az 6 karakter" autocomplete="new-password">
 
 <div class="auth-actions">
 <button class="action" onclick="registerUser()">KAYIT OL</button>
@@ -346,26 +349,71 @@ async function registerUser(){
 if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
 
 const name=document.getElementById("full-name").value.trim();
+const username=document.getElementById("register-username").value.trim().toLowerCase();
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 
-if(!name||!email||!password)return authMessage("Ad, e-posta və şifrə sahələrini doldur.",true);
-if(password.length<6)return authMessage("Şifrə ən az 6 karakter olmalıdır.",true);
+if(!name||!username||!email||!password)
+return authMessage("Tüm alanları doldur.",true);
 
-authMessage("Hesab yaradılır...");
+if(!/^[a-z0-9_]{3,20}$/.test(username))
+return authMessage("Kullanıcı adı 3-20 karakter olmalı. İngilizce harf, rakam ve _ kullan.",true);
+
+if(password.length<6)
+return authMessage("Şifre en az 6 karakter olmalıdır.",true);
+
+authMessage("Kullanıcı adı kontrol ediliyor...");
+
+try{
+const {data:existing,error:checkError}=await homaSupabase
+.from("profiles")
+.select("id")
+.ilike("username",username)
+.maybeSingle();
+
+if(checkError)throw checkError;
+
+if(existing)
+return authMessage("Bu kullanıcı adı zaten kullanılıyor.",true);
+
+authMessage("Hesap oluşturuluyor...");
 
 const {data,error}=await homaSupabase.auth.signUp({
 email,
 password,
-options:{data:{full_name:name}}
+options:{
+data:{
+full_name:name,
+username:username
+}
+}
 });
 
-if(error)return authMessage(error.message,true);
+if(error)throw error;
 
 if(data.session){
+const {error:profileError}=await homaSupabase
+.from("profiles")
+.upsert({
+id:data.user.id,
+username:username,
+full_name:name,
+updated_at:new Date().toISOString()
+});
+
+if(profileError)throw profileError;
+
 setAccount(data.user);
+authMessage("Hesabın oluşturuldu. Kullanıcı adın: @"+username);
 }else{
-authMessage("Qeydiyyat yaradıldı. E-postana təsdiq bağlantısı göndərildi. E-postanı təsdiqlə, sonra giriş et.");
+authMessage("Kayıt oluşturuldu. E-postanı doğrula. Ardından giriş yap. Kullanıcı adın: @"+username);
+}
+
+}catch(error){
+if(error.code==="23505"){
+return authMessage("Bu kullanıcı adı zaten kullanılıyor. Başka bir ad seç.",true);
+}
+authMessage("Kayıt hatası: "+error.message,true);
 }
 }
 
@@ -375,7 +423,8 @@ if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true)
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 
-if(!email||!password)return authMessage("E-posta və şifrəni daxil et.",true);
+if(!email||!password)
+return authMessage("E-posta ve şifreyi gir.",true);
 
 authMessage("Giriş yoxlanılır...");
 
@@ -383,7 +432,29 @@ const {data,error}=await homaSupabase.auth.signInWithPassword({email,password});
 
 if(error)return authMessage(error.message,true);
 
-setAccount(data.user);
+const user=data.user;
+const username=user.user_metadata?.username;
+const fullname=user.user_metadata?.full_name||"";
+
+if(username){
+const {error:profileError}=await homaSupabase
+.from("profiles")
+.upsert({
+id:user.id,
+username:username,
+full_name:fullname,
+updated_at:new Date().toISOString()
+});
+
+if(profileError){
+if(profileError.code==="23505"){
+return authMessage("Bu kullanıcı adı başka bir hesap tarafından kullanılıyor. Destek gerekiyor.",true);
+}
+return authMessage("Profil kaydetme hatası: "+profileError.message,true);
+}
+}
+
+setAccount(user);
 }
 
 async function logoutUser(){
@@ -404,9 +475,11 @@ if(!user||!client)return avatarMessage("Əvvəlcə hesabına giriş et.",true);
 if(!file)return avatarMessage("Əvvəlcə qalereyadan şəkil seç.",true);
 
 const allowed=["image/jpeg","image/png","image/webp"];
-if(!allowed.includes(file.type))return avatarMessage("Yalnız JPG, PNG və WEBP şəkilləri qəbul edilir.",true);
+if(!allowed.includes(file.type))
+return avatarMessage("Yalnız JPG, PNG və WEBP şəkilləri qəbul edilir.",true);
 
-if(file.size>5*1024*1024)return avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
+if(file.size>5*1024*1024)
+return avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);
 
 button.disabled=true;
 avatarMessage("Şəkil HOMA BULUT-a yüklənir...");
