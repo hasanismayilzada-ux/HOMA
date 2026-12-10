@@ -107,8 +107,15 @@ button.action:disabled{opacity:.5;cursor:wait}
 .lab-card button{width:100%;text-align:left}
 .lab-output{white-space:pre-wrap;overflow-wrap:anywhere;background:#05030d;border:1px solid #6633aa;border-radius:8px;padding:14px;margin-top:12px;color:#d8c9ec;font-size:13px;line-height:1.8}
 .range{width:100%;accent-color:#b000ff}
+.cyber-chat{margin-top:20px;border:1px solid #a000ff88;background:linear-gradient(145deg,#100921,#05030d);border-radius:12px;padding:16px;box-shadow:0 0 20px #8500ff22}
+.cyber-chat h3{color:#d58aff;font-size:19px;margin-bottom:8px}
+.cyber-chat .chat-messages{height:390px}
+.cyber-chat .chat-message.ai{border-color:#a000ff77}
+.cyber-chat .chat-message.user{background:#350052}
+.cyber-chat-status{padding:11px;background:#160a25;border:1px solid #8d00d955;border-radius:8px;color:#c8b7dc;font-size:12px;margin:12px 0}
+.cyber-chat .ai-input{min-height:65px}
 @media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
-@media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}.ai-panel{padding:14px}}
+@media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}.ai-panel{padding:14px}.cyber-chat{padding:10px}.cyber-chat .chat-messages{height:48vh;min-height:280px}}
 </style>
 </head>
 <body>
@@ -329,6 +336,28 @@ E-posta: <span id="user-email"></span><br>Ad: <span id="user-name"></span><br>
 <div class="lab-card"><h3>🔎 Təhlükəsizlik yoxlaması</h3><p>Öz cihazında və icazəli laboratoriyada təhlükəsizlik yoxlamaları.</p><button class="action" onclick="showCyberLesson('audit')">DƏRSİ AÇ</button></div>
 <div class="lab-card"><h3>📚 Təhlükəsiz praktika</h3><p>CTF, test laboratoriyası və müdafiə ssenariləri.</p><button class="action" onclick="showCyberLesson('practice')">DƏRSİ AÇ</button></div>
 </div>
+
+<!-- HOMA CYBER AI CHAT -->
+<div class="cyber-chat">
+<div class="ai-heading">
+<h3>⌘ HOMA CYBER ASSISTANT</h3>
+<span class="ai-badge">● CYBER AI</span>
+</div>
+<p class="ai-description">Linux, şəbəkə, Python, təhlükəsizlik və laboratoriya suallarını HOMA-ya ver. HOMA səninlə canlı söhbət edəcək.</p>
+<div class="cyber-chat-status" id="cyber-ai-status">HOMA CYBER hazırdır. Sualını yaz.</div>
+<div class="chat-messages" id="cyber-chat-messages">
+<div class="chat-message ai"><strong>HOMA CYBER</strong>Salam! Mən HOMA CYBER LAB köməkçisiyəm. Linux, şəbəkə və kibertəhlükəsizlik mövzularında sənə kömək edə bilərəm. Nədən başlayaq?</div>
+</div>
+<form class="ai-form" id="cyber-chat-form">
+<textarea class="ai-input" id="cyber-chat-input" placeholder="HOMA CYBER-ə sualını yaz..." maxlength="10000" rows="3" required></textarea>
+<div class="ai-actions">
+<button type="submit" class="action" id="cyber-chat-send">GÖNDƏR</button>
+<button type="button" class="action" id="cyber-chat-clear">YENİ SÖHBƏT</button>
+</div>
+</form>
+<p class="ai-note">Qeyd: Yalnız öz cihazında və icazəli laboratoriyada test apar. Söhbət tarixçəsi bu cihazda saxlanılır.</p>
+</div>
+
 <div class="studio-box">
 <h3 style="color:#d58aff">DƏRS MƏRKƏZİ</h3>
 <div id="cyber-output" class="lab-output">Dərs seç. HOMA CYBER LAB sənə mövzunu izah edəcək.</div>
@@ -357,7 +386,7 @@ function showPage(id,button){
  const page=document.getElementById(id);
  if(page)page.classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- if(button && button.dataset.page)button.classList.add("active");
+ if(button&&button.dataset.page)button.classList.add("active");
 }
 document.getElementById("browser").textContent=/iPhone|iPad/.test(navigator.userAgent)?"iOS":/Android/.test(navigator.userAgent)?"Android":"Desktop";
 document.getElementById("platform").textContent=/iPhone|iPad/.test(navigator.userAgent)?"Apple":/Android/.test(navigator.userAgent)?"Android":"Computer";
@@ -377,6 +406,7 @@ function profileMessage(message,isError=false){
 function avatarMessage(message,isError=false){
  const box=document.getElementById("avatar-message");if(!box)return;box.textContent=message;box.style.color=isError?"#ff365e":"#00ff91";
 }
+
 function setAccount(user){
  const previousUserId=window.homaCurrentUser?.id;
  window.homaCurrentUser=user||null;
@@ -388,12 +418,19 @@ function setAccount(user){
   document.getElementById("user-name").textContent=user.user_metadata?.full_name||"—";
   authMessage("HOMA hesabına uğurla daxil oldun.");
   if(window.HOMA)window.HOMA.loadProfile(user);
-  if(previousUserId!==user.id)loadHomaChatHistory(user.id);
+  if(previousUserId!==user.id){
+   loadHomaChatHistory(user.id);
+   loadCyberChatHistory(user.id);
+  }
  }else{
   form.style.display="block";details.style.display="none";
-  if(previousUserId){homaChatHistory=[];homaChatUserId=null;renderHomaWelcome();}
+  if(previousUserId){
+   homaChatHistory=[];homaChatUserId=null;renderHomaWelcome();
+   cyberChatHistory=[];cyberChatUserId=null;renderCyberWelcome();
+  }
  }
 }
+
 async function registerUser(){
  if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
  const name=document.getElementById("full-name").value.trim();
@@ -421,6 +458,7 @@ async function registerUser(){
   authMessage("Kayıt hatası: "+error.message,true);
  }
 }
+
 async function loginUser(){
  if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
  const email=document.getElementById("email").value.trim();
@@ -628,6 +666,7 @@ document.getElementById("avatar-file").addEventListener("change",function(){
  if(file.size>5*1024*1024){avatarMessage("Şəkil 5 MB-dan kiçik olmalıdır.",true);this.value="";return;}
  preview.src=URL.createObjectURL(file);preview.style.display="block";avatarMessage("Şəkil seçildi. İndi FOTOĞRAFI YÜKLE düyməsinə bas.");
 });
+
 async function initHomaAuth(){
  try{
   if(!window.supabase?.createClient){authMessage("Supabase kitabxanası yüklənmədi. İnternet bağlantısını yoxla.",true);return;}
@@ -749,35 +788,146 @@ async function trimVideo(){
 
 /* CYBER LAB LESSONS */
 const cyberLessons={
- linux:{
- title:"Linux əsasları",
- text:"Linux terminalı əmrlərlə idarə olunur.\n\npwd — hazırkı qovluğu göstərir.\nls — qovluqdakı faylları göstərir.\ncd — qovluq dəyişir.\nmkdir — yeni qovluq yaradır.\nwhoami — cari istifadəçini göstərir.\n\nTəhlükəsizlik: sudo əmrlərini yalnız nə etdiyini bildikdə istifadə et."
- },
- network:{
- title:"TCP/IP və DNS",
- text:"IP ünvanı şəbəkədə cihazı tanıdır.\n\nTCP — məlumatın etibarlı çatdırılmasına nəzarət edir.\nUDP — daha az gecikmə ilə məlumat göndərir.\nDNS — domen adını IP ünvanına çevirir.\nPort — cihazdakı şəbəkə xidmətinin giriş nöqtəsidir.\n\nNümunə: HTTPS standart olaraq 443 portundan istifadə edir."
- },
- defense:{
- title:"Müdafiə və firewall",
- text:"Firewall şəbəkə trafikini qaydalar əsasında süzgəcdən keçirir.\n\n1. Sistem və proqramları yenilə.\n2. Hər hesab üçün fərqli güclü parol istifadə et.\n3. İki mərhələli doğrulamanı aktiv et.\n4. Naməlum faylları açma.\n5. Vacib məlumatların ehtiyat nüsxəsini saxla.\n6. İstifadə etmədiyin xidmətləri söndür."
- },
- crypto:{
- title:"Şifrələmə və hash",
- text:"Şifrələmə məlumatı açar vasitəsilə qorunan formaya çevirir.\n\nHash məlumatın sabit ölçülü rəqəmsal izidir. Parolları bazada açıq mətn kimi saxlamaq olmaz; uyğun password-hashing alqoritmləri istifadə edilməlidir.\n\nHash şifrələmə deyil: adətən hash-dən ilkin məlumatı geri almaq nəzərdə tutulmur."
- },
- audit:{
- title:"Təhlükəsizlik yoxlaması",
- text:"Öz cihazında və yazılı icazə verilmiş sistemlərdə yoxlama apar.\n\nYoxlama siyahısı:\n• Sistem yenilənibmi?\n• Firewall aktivdirmi?\n• Lazımsız hesablar varmı?\n• Güclü parol və MFA varmı?\n• Ehtiyat nüsxə mövcuddurmu?\n• Açıq xidmətlərdən yalnız lazım olanlar işləyirmi?\n\nBaşqasının sistemini icazəsiz skan etmə."
- },
- practice:{
- title:"Təhlükəsiz praktika və CTF",
- text:"CTF tapşırıqları kibertəhlükəsizlik biliklərini təhlükəsiz laboratoriyada öyrənmək üçündür.\n\nBaşlamaq üçün:\n1. Virtual maşın və ya xüsusi təlim laboratoriyası qur.\n2. Təlim üçün hazırlanmış hədəflərdən istifadə et.\n3. Hər sınaqdan sonra qeydlər apar.\n4. Tapdığın zəiflik üçün müdafiə həllini öyrən.\n\nReal sistemlərdə yalnız açıq icazə ilə işləmək lazımdır."
- }
+ linux:{title:"Linux əsasları",text:"Linux terminalı əmrlərlə idarə olunur.\n\npwd — hazırkı qovluğu göstərir.\nls — qovluqdakı faylları göstərir.\ncd — qovluq dəyişir.\nmkdir — yeni qovluq yaradır.\nwhoami — cari istifadəçini göstərir.\n\nTəhlükəsizlik: sudo əmrlərini yalnız nə etdiyini bildikdə istifadə et."},
+ network:{title:"TCP/IP və DNS",text:"IP ünvanı şəbəkədə cihazı tanıdır.\n\nTCP — məlumatın etibarlı çatdırılmasına nəzarət edir.\nUDP — daha az gecikmə ilə məlumat göndərir.\nDNS — domen adını IP ünvanına çevirir.\nPort — cihazdakı şəbəkə xidmətinin giriş nöqtəsidir.\n\nNümunə: HTTPS standart olaraq 443 portundan istifadə edir."},
+ defense:{title:"Müdafiə və firewall",text:"Firewall şəbəkə trafikini qaydalar əsasında süzgəcdən keçirir.\n\n1. Sistem və proqramları yenilə.\n2. Hər hesab üçün fərqli güclü parol istifadə et.\n3. İki mərhələli doğrulamanı aktiv et.\n4. Naməlum faylları açma.\n5. Vacib məlumatların ehtiyat nüsxəsini saxla.\n6. İstifadə etmədiyin xidmətləri söndür."},
+ crypto:{title:"Şifrələmə və hash",text:"Şifrələmə məlumatı açar vasitəsilə qorunan formaya çevirir.\n\nHash məlumatın sabit ölçülü rəqəmsal izidir. Parolları bazada açıq mətn kimi saxlamaq olmaz; uyğun password-hashing alqoritmləri istifadə edilməlidir.\n\nHash şifrələmə deyil: adətən hash-dən ilkin məlumatı geri almaq nəzərdə tutulmur."},
+ audit:{title:"Təhlükəsizlik yoxlaması",text:"Öz cihazında və yazılı icazə verilmiş sistemlərdə yoxlama apar.\n\nYoxlama siyahısı:\n• Sistem yenilənibmi?\n• Firewall aktivdirmi?\n• Lazımsız hesablar varmı?\n• Güclü parol və MFA varmı?\n• Ehtiyat nüsxə mövcuddurmu?\n• Açıq xidmətlərdən yalnız lazım olanlar işləyirmi?\n\nBaşqasının sistemini icazəsiz skan etmə."},
+ practice:{title:"Təhlükəsiz praktika və CTF",text:"CTF tapşırıqları kibertəhlükəsizlik biliklərini təhlükəsiz laboratoriyada öyrənmək üçündür.\n\nBaşlamaq üçün:\n1. Virtual maşın və ya xüsusi təlim laboratoriyası qur.\n2. Təlim üçün hazırlanmış hədəflərdən istifadə et.\n3. Hər sınaqdan sonra qeydlər apar.\n4. Tapdığın zəiflik üçün müdafiə həllini öyrən.\n\nReal sistemlərdə yalnız açıq icazə ilə işləmək lazımdır."}
 };
 function showCyberLesson(key){
  const lesson=cyberLessons[key];if(!lesson)return;
  document.getElementById("cyber-output").textContent=lesson.title+"\n\n"+lesson.text;
 }
+
+/* HOMA CYBER CHAT */
+let cyberChatHistory=[],cyberChatUserId=null,cyberChatSending=false;
+function cyberHistoryKey(userId){return "homa_cyber_history_"+userId;}
+function setCyberStatus(message,isError=false){
+ const status=document.getElementById("cyber-ai-status");
+ status.textContent=message;
+ status.style.color=isError?"#ff365e":"#c8b7dc";
+}
+function addCyberMessage(role,message){
+ const container=document.getElementById("cyber-chat-messages");
+ const bubble=document.createElement("div");
+ bubble.className="chat-message "+(role==="user"?"user":"ai");
+ const label=document.createElement("strong");
+ label.textContent=role==="user"?"SƏN":"HOMA CYBER";
+ const content=document.createElement("div");
+ content.textContent=message;
+ bubble.appendChild(label);
+ bubble.appendChild(content);
+ container.appendChild(bubble);
+ container.scrollTop=container.scrollHeight;
+}
+function renderCyberWelcome(){
+ const container=document.getElementById("cyber-chat-messages");
+ container.replaceChildren();
+ addCyberMessage("model","Salam! Mən HOMA CYBER LAB köməkçisiyəm. Linux, şəbəkə və kibertəhlükəsizlik mövzularında sənə kömək edə bilərəm. Nədən başlayaq?");
+}
+function renderCyberChat(){
+ const container=document.getElementById("cyber-chat-messages");
+ container.replaceChildren();
+ if(!cyberChatHistory.length)return renderCyberWelcome();
+ cyberChatHistory.forEach(item=>addCyberMessage(item.role,item.text));
+}
+function saveCyberChatHistory(){
+ if(!cyberChatUserId)return;
+ try{
+  localStorage.setItem(cyberHistoryKey(cyberChatUserId),JSON.stringify(cyberChatHistory.slice(-30)));
+ }catch(error){}
+}
+function loadCyberChatHistory(userId){
+ cyberChatUserId=userId;
+ cyberChatHistory=[];
+ try{
+  const saved=localStorage.getItem(cyberHistoryKey(userId));
+  if(saved){
+   const parsed=JSON.parse(saved);
+   if(Array.isArray(parsed)){
+    cyberChatHistory=parsed.filter(item=>item&&["user","model"].includes(item.role)&&typeof item.text==="string").slice(-30);
+   }
+  }
+ }catch(error){cyberChatHistory=[];}
+ renderCyberChat();
+}
+async function sendCyberMessage(event){
+ event.preventDefault();
+ if(cyberChatSending)return;
+ const input=document.getElementById("cyber-chat-input");
+ const sendButton=document.getElementById("cyber-chat-send");
+ const message=input.value.trim();
+ if(!message)return;
+ if(!window.homaSupabase){
+  setCyberStatus("HOMA BULUT bağlantısı hazır deyil.",true);
+  return;
+ }
+ try{
+  const {data,error}=await window.homaSupabase.auth.getSession();
+  if(error||!data.session){
+   setCyberStatus("CYBER LAB üçün əvvəlcə HOMA hesabına daxil ol.",true);
+   showPage("account");
+   return;
+  }
+  const session=data.session;
+  const userId=session.user.id;
+  if(cyberChatUserId!==userId)loadCyberChatHistory(userId);
+
+  const previousHistory=cyberChatHistory.slice(-12);
+  cyberChatHistory.push({role:"user",text:message});
+  addCyberMessage("user",message);
+  input.value="";
+  cyberChatSending=true;
+  sendButton.disabled=true;
+  sendButton.textContent="HOMA DÜŞÜNÜR...";
+  setCyberStatus("HOMA CYBER sualını analiz edir...");
+
+  const response=await fetch("/api/cyber/chat",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+session.access_token
+   },
+   body:JSON.stringify({
+    message,
+    history:previousHistory
+   })
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success){
+   if(response.status===401){
+    throw new Error("Sessiya bitib. Hesabından çıxıb yenidən daxil ol.");
+   }
+   throw new Error(result.error||"HOMA CYBER cavab verə bilmədi.");
+  }
+  cyberChatHistory.push({role:"model",text:result.reply});
+  cyberChatHistory=cyberChatHistory.slice(-30);
+  addCyberMessage("model",result.reply);
+  saveCyberChatHistory();
+  setCyberStatus("HOMA CYBER ONLINE — Cavab hazırdır.");
+ }catch(error){
+  console.error("CYBER CHAT:",error);
+  addCyberMessage("model","Xəta: "+error.message);
+  setCyberStatus("Bağlantı problemi yarandı.",true);
+ }finally{
+  cyberChatSending=false;
+  sendButton.disabled=false;
+  sendButton.textContent="GÖNDƏR";
+  input.focus();
+ }
+}
+function clearCyberChat(){
+ if(cyberChatSending)return;
+ cyberChatHistory=[];
+ if(cyberChatUserId){
+  try{localStorage.removeItem(cyberHistoryKey(cyberChatUserId));}catch(error){}
+ }
+ renderCyberWelcome();
+ setCyberStatus("Yeni CYBER söhbəti başladıldı.");
+}
+document.getElementById("cyber-chat-form").addEventListener("submit",sendCyberMessage);
+document.getElementById("cyber-chat-clear").addEventListener("click",clearCyberChat);
 
 /* INITIAL DISPLAY */
 function updateHomaClock(){
@@ -789,8 +939,14 @@ function updateHomaClock(){
 updateHomaClock();setInterval(updateHomaClock,1000);
 document.getElementById("network-status").textContent=navigator.onLine?"ONLINE":"OFFLINE";
 document.getElementById("internet-status").textContent=navigator.onLine?"ONLINE":"OFFLINE";
-window.addEventListener("online",()=>{document.getElementById("network-status").textContent="ONLINE";document.getElementById("internet-status").textContent="ONLINE";});
-window.addEventListener("offline",()=>{document.getElementById("network-status").textContent="OFFLINE";document.getElementById("internet-status").textContent="OFFLINE";});
+window.addEventListener("online",()=>{
+ document.getElementById("network-status").textContent="ONLINE";
+ document.getElementById("internet-status").textContent="ONLINE";
+});
+window.addEventListener("offline",()=>{
+ document.getElementById("network-status").textContent="OFFLINE";
+ document.getElementById("internet-status").textContent="OFFLINE";
+});
 </script>
 </body>
 </html>
