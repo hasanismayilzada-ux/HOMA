@@ -67,6 +67,9 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 .auth-actions button{flex:1;min-width:120px}
 .auth-message{margin-top:15px;color:#00ff91;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 #account-details{display:none;margin-top:18px;padding:15px;border:1px solid #8d00d955;background:#160a25;border-radius:8px;line-height:2;color:#d8c9ec}
+.profile-divider{border:0;border-top:1px solid #8d00d955;margin:20px 0}
+.profile-title{color:#d58aff;margin-bottom:10px}
+#profile-avatar-preview{display:none;width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid #c000ff;margin:15px auto;box-shadow:0 0 18px #a000ff66}
 @media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
 @media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}}
 </style>
@@ -97,6 +100,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <small>DAHA GÜÇLÜ BİR GELECEK</small>
 </div>
 </aside>
+
 <main>
 <div class="topbar">
 <span id="connection-status" class="online">● BAĞLANIYOR...</span>
@@ -132,6 +136,7 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <div class="crown">☾</div>
 </div>
 </div>
+
 <div class="bottom">
 <div class="panel">
 <h2>◎ ŞEBEKE DURUMU</h2>
@@ -155,9 +160,10 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <div class="auth-box">
 <h2>♙ HOMA HESAP MERKEZİ</h2>
 <p>HOMA hesabını oluştur. Eyni hesabla iPhone, Android və kompüterdən daxil ola bilərsən.</p>
+
 <div id="auth-form">
 <label for="full-name">Ad Soyad</label>
-<input id="full-name" type="text" placeholder="Adın və soyadın">
+<input id="full-name" type="text" placeholder="Adın ve soyadın">
 <label for="email">E-posta</label>
 <input id="email" type="email" placeholder="ornek@email.com" autocomplete="email">
 <label for="password">Şifre</label>
@@ -167,12 +173,33 @@ button.action{padding:12px 20px;background:#39005c;border:1px solid #c000ff;colo
 <button class="action" onclick="loginUser()">GİRİŞ YAP</button>
 </div>
 </div>
+
 <div id="account-details">
 <strong>HESAP BİLGİLERİ</strong><br>
 E-posta: <span id="user-email"></span><br>
 Ad: <span id="user-name"></span><br>
+
+<hr class="profile-divider">
+<h3 class="profile-title">PROFİLİMİ DÜZENLE</h3>
+
+<label for="profile-username">Kullanıcı adı</label>
+<input id="profile-username" type="text" placeholder="Örn: homa_user">
+
+<label for="profile-fullname">Ad Soyad</label>
+<input id="profile-fullname" type="text" placeholder="Adın ve soyadın">
+
+<label for="profile-avatar">Profil resmi URL</label>
+<input id="profile-avatar" type="url" placeholder="https://...">
+
+<img id="profile-avatar-preview" alt="Profil fotoğrafı">
+
+<button class="action" onclick="HOMA.saveProfile()">PROFİLİ KAYDET</button>
+<div id="profile-message" class="auth-message"></div>
+
+<hr class="profile-divider">
 <button class="action" onclick="logoutUser()">ÇIKIŞ YAP</button>
 </div>
+
 <div id="auth-message" class="auth-message">Supabase bağlantısı hazırlanıyor...</div>
 </div>
 </section>
@@ -188,6 +215,7 @@ Son kontrol: <span id="last-check">--</span>
 </div>
 <button class="action" onclick="HOMA.checkServer()">SERVERİ YENİDEN KONTROL ET</button>
 </section>
+
 <section id="network" class="page panel"><h2>ŞEBEKE MERKEZİ</h2><p>Bu bölüm ağ araçları için ayrılmıştır.</p><div class="server-info">İnternet bağlantısı: <span id="internet-status">Kontrol ediliyor</span></div></section>
 <section id="security" class="page panel"><h2>GÜVENLİK MERKEZİ</h2><p>HOMA güvenlik modülü.</p><p class="status">Güvenlik araçları hazırlanıyor.</p></section>
 <section id="programs" class="page panel"><h2>PROGRAMLAR</h2><p>HOMA program merkezi.</p></section>
@@ -222,21 +250,38 @@ const SUPABASE_URL="https://dppkeqqfxlezzxjtwgkk.supabase.co";
 const SUPABASE_KEY="sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
 let homaSupabase=null;
 
+window.homaSupabase=null;
+window.homaCurrentUser=null;
+
 function authMessage(message,isError=false){
 const box=document.getElementById("auth-message");
 box.textContent=message;
 box.style.color=isError?"#ff365e":"#00ff91";
 }
 
+function profileMessage(message,isError=false){
+const box=document.getElementById("profile-message");
+if(!box)return;
+box.textContent=message;
+box.style.color=isError?"#ff365e":"#00ff91";
+}
+
 function setAccount(user){
+window.homaCurrentUser=user||null;
+
 const details=document.getElementById("account-details");
 const form=document.getElementById("auth-form");
+
 if(user){
 form.style.display="none";
 details.style.display="block";
 document.getElementById("user-email").textContent=user.email||"";
 document.getElementById("user-name").textContent=user.user_metadata?.full_name||"—";
 authMessage("HOMA hesabına uğurla daxil oldun.");
+
+if(window.HOMA){
+window.HOMA.loadProfile(user);
+}
 }else{
 form.style.display="block";
 details.style.display="none";
@@ -245,16 +290,24 @@ details.style.display="none";
 
 async function registerUser(){
 if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
+
 const name=document.getElementById("full-name").value.trim();
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
+
 if(!name||!email||!password)return authMessage("Ad, e-posta və şifrə sahələrini doldur.",true);
 if(password.length<6)return authMessage("Şifrə ən az 6 karakter olmalıdır.",true);
+
 authMessage("Hesab yaradılır...");
+
 const {data,error}=await homaSupabase.auth.signUp({
-email,password,options:{data:{full_name:name}}
+email,
+password,
+options:{data:{full_name:name}}
 });
+
 if(error)return authMessage(error.message,true);
+
 if(data.session){
 setAccount(data.user);
 }else{
@@ -264,18 +317,26 @@ authMessage("Qeydiyyat yaradıldı. E-postana təsdiq bağlantısı göndərildi
 
 async function loginUser(){
 if(!homaSupabase)return authMessage("Supabase bağlantısı hazır deyil.",true);
+
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
+
 if(!email||!password)return authMessage("E-posta və şifrəni daxil et.",true);
+
 authMessage("Giriş yoxlanılır...");
+
 const {data,error}=await homaSupabase.auth.signInWithPassword({email,password});
+
 if(error)return authMessage(error.message,true);
+
 setAccount(data.user);
 }
 
 async function logoutUser(){
 const {error}=await homaSupabase.auth.signOut();
+
 if(error)return authMessage(error.message,true);
+
 setAccount(null);
 authMessage("Hesabdan çıxış edildi.");
 }
@@ -286,18 +347,44 @@ if(!window.supabase||!window.supabase.createClient){
 authMessage("Supabase kitabxanası yüklənmədi. İnternet bağlantısını yoxla.",true);
 return;
 }
+
 homaSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window.homaSupabase=homaSupabase;
+
 const {data,error}=await homaSupabase.auth.getSession();
+
 if(error)throw error;
+
 setAccount(data.session?.user||null);
+
 homaSupabase.auth.onAuthStateChange((_event,session)=>{
 setAccount(session?.user||null);
 });
+
 authMessage("HOMA BULUT bağlantısı hazırdır.");
+
 }catch(error){
 authMessage("Bağlantı xətası: "+error.message,true);
 }
 }
+
+document.getElementById("profile-avatar").addEventListener("input",function(){
+const preview=document.getElementById("profile-avatar-preview");
+const url=this.value.trim();
+
+if(url){
+preview.src=url;
+preview.style.display="block";
+}else{
+preview.removeAttribute("src");
+preview.style.display="none";
+}
+});
+
+document.getElementById("profile-avatar-preview").addEventListener("error",function(){
+this.style.display="none";
+});
+
 initHomaAuth();
 </script>
 </body>
