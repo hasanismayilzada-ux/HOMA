@@ -93,6 +93,8 @@ button.action:disabled{opacity:.5;cursor:wait}
 .ai-actions{display:flex;gap:10px;flex-wrap:wrap}
 .ai-actions button{margin-top:0}
 .ai-note{color:#827493;font-size:11px;line-height:1.6;margin-top:12px}
+.ai-select{padding:12px;background:#160a25;color:white;border:1px solid #c000ff;border-radius:7px;min-width:170px;font-size:14px}
+.ai-mic.listening{background:#720020;border-color:#ff365e;box-shadow:0 0 15px #ff365e88}
 @media(max-width:900px){.sidebar{width:190px}.hero{grid-template-columns:1fr 1fr}.hero-main{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.bottom .panel:last-child{grid-column:1/-1}}
 @media(max-width:600px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:8px}.crown{font-size:35px}nav{display:flex;overflow-x:auto;gap:5px;padding:10px 0}nav button{white-space:nowrap;width:auto;margin:0;padding:10px}.founder{display:none}main{padding:12px}.hero,.bottom{grid-template-columns:1fr}.hero-main,.bottom .panel:last-child{grid-column:auto}.topbar{font-size:12px}.chat-messages{height:55vh;min-height:300px}.chat-message{max-width:95%}.ai-panel{padding:14px}}
 </style>
@@ -275,7 +277,6 @@ Son kontrol: <span id="last-check">--</span>
 <section id="programs" class="page panel"><h2>PROGRAMLAR</h2><p>HOMA program merkezi.</p></section>
 <section id="games" class="page panel"><h2>OYUNLAR</h2><p>HOMA oyun merkezi.</p></section>
 
-<!-- HOMA AI CHAT -->
 <section id="ai" class="page panel ai-panel">
     <div class="ai-heading">
         <h2>✧ HOMA AI</h2>
@@ -286,6 +287,22 @@ Son kontrol: <span id="last-check">--</span>
         HOMA şəxsi süni intellekt köməkçisidir.
         Azərbaycan, Türk və İngilis dillərində danışa bilər.
     </p>
+
+    <div class="ai-actions" style="margin-bottom:14px;align-items:center">
+        <select id="homa-language" class="ai-select" aria-label="Danışıq dili">
+            <option value="az-AZ">🇦🇿 Azərbaycan dili</option>
+            <option value="tr-TR">🇹🇷 Türkçe</option>
+            <option value="en-US">🇬🇧 English</option>
+        </select>
+
+        <button type="button" class="action" id="homa-mic">
+            🎤 DANIŞ
+        </button>
+
+        <button type="button" class="action" id="homa-voice">
+            🔊 SƏS: AÇIQ
+        </button>
+    </div>
 
     <div class="ai-status" id="homa-ai-status">
         HOMA AI hazırdır. Mesajını gözləyir.
@@ -321,6 +338,7 @@ Son kontrol: <span id="last-check">--</span>
     <p class="ai-note">
         HOMA AI cavabları internet bağlantısı və server xidmətindən asılıdır.
         Söhbət tarixçəsi bu brauzerdə istifadəçi hesabına görə saxlanılır.
+        Səs funksiyaları cihazın və brauzerin dəstəyindən asılıdır.
     </p>
 </section>
 
@@ -399,6 +417,7 @@ function setAccount(user){
         details.style.display="block";
         document.getElementById("user-email").textContent=user.email||"";
         document.getElementById("user-name").textContent=user.user_metadata?.full_name||"—";
+
         authMessage("HOMA hesabına uğurla daxil oldun.");
 
         if(window.HOMA){
@@ -411,8 +430,10 @@ function setAccount(user){
     }else{
         form.style.display="block";
         details.style.display="none";
+
         if(previousUserId){
             homaChatHistory=[];
+            homaChatUserId=null;
             renderHomaWelcome();
         }
     }
@@ -695,6 +716,166 @@ function setHomaAIStatus(message,isError=false){
     status.style.color=isError?"#ff365e":"#c8b7dc";
 }
 
+/* HOMA VOICE SYSTEM */
+
+let homaVoiceEnabled=true;
+let homaRecognition=null;
+let homaIsListening=false;
+
+function getHomaLanguage(){
+    return document.getElementById("homa-language").value;
+}
+
+function updateVoiceButton(){
+    const button=document.getElementById("homa-voice");
+    button.textContent=homaVoiceEnabled?"🔊 SƏS: AÇIQ":"🔇 SƏS: BAĞLI";
+}
+
+function stopHomaSpeech(){
+    if("speechSynthesis" in window){
+        window.speechSynthesis.cancel();
+    }
+}
+
+function speakHomaReply(message){
+    if(!homaVoiceEnabled)return;
+
+    if(!("speechSynthesis" in window)){
+        setHomaAIStatus("Bu brauzer səsli cavabı dəstəkləmir.",true);
+        return;
+    }
+
+    stopHomaSpeech();
+
+    const speech=new SpeechSynthesisUtterance(message);
+    const language=getHomaLanguage();
+
+    speech.lang=language;
+    speech.rate=1;
+    speech.pitch=1.08;
+    speech.volume=1;
+
+    const voices=window.speechSynthesis.getVoices();
+
+    const languagePrefix=language.split("-")[0];
+
+    const matchingVoices=voices.filter(voice=>
+        voice.lang.toLowerCase().startsWith(languagePrefix.toLowerCase())
+    );
+
+    const femaleVoice=matchingVoices.find(voice=>
+        /female|woman|zira|samantha|susan|sara|google.*female|microsoft.*zira|yelda/i.test(voice.name)
+    );
+
+    if(femaleVoice){
+        speech.voice=femaleVoice;
+    }else if(matchingVoices.length){
+        speech.voice=matchingVoices[0];
+    }
+
+    speech.onerror=()=>{
+        setHomaAIStatus("Səsli cavab başladılmadı. Brauzer səs ayarlarını yoxla.",true);
+    };
+
+    window.speechSynthesis.speak(speech);
+}
+
+function startHomaListening(){
+    const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition){
+        setHomaAIStatus("Bu brauzer mikrofonla nitqin tanınmasını dəstəkləmir. Mətnlə davam edə bilərsən.",true);
+        return;
+    }
+
+    if(homaIsListening){
+        if(homaRecognition)homaRecognition.stop();
+        return;
+    }
+
+    stopHomaSpeech();
+
+    homaRecognition=new SpeechRecognition();
+    homaRecognition.lang=getHomaLanguage();
+    homaRecognition.continuous=false;
+    homaRecognition.interimResults=false;
+    homaRecognition.maxAlternatives=1;
+
+    const micButton=document.getElementById("homa-mic");
+
+    homaRecognition.onstart=()=>{
+        homaIsListening=true;
+        micButton.classList.add("listening");
+        micButton.textContent="🔴 DİNLƏYİR...";
+        setHomaAIStatus("HOMA səni dinləyir. İndi danış...");
+    };
+
+    homaRecognition.onresult=(event)=>{
+        const transcript=event.results[0][0].transcript;
+        const input=document.getElementById("homa-chat-input");
+
+        input.value=transcript;
+        setHomaAIStatus("Səs mətnə çevrildi. HOMA cavab hazırlayır...");
+
+        document.getElementById("homa-chat-form").requestSubmit();
+    };
+
+    homaRecognition.onerror=(event)=>{
+        let message="Mikrofon xətası: "+event.error;
+
+        if(event.error==="not-allowed"){
+            message="Mikrofon icazəsi verilməyib. Brauzer ayarlarından icazə ver.";
+        }else if(event.error==="no-speech"){
+            message="Səs eşidilmədi. Yenidən danış.";
+        }
+
+        setHomaAIStatus(message,true);
+    };
+
+    homaRecognition.onend=()=>{
+        homaIsListening=false;
+        micButton.classList.remove("listening");
+        micButton.textContent="🎤 DANIŞ";
+    };
+
+    try{
+        homaRecognition.start();
+    }catch(error){
+        setHomaAIStatus("Mikrofon başlatma xətası: "+error.message,true);
+    }
+}
+
+document.getElementById("homa-mic").addEventListener("click",startHomaListening);
+
+document.getElementById("homa-voice").addEventListener("click",()=>{
+    homaVoiceEnabled=!homaVoiceEnabled;
+    updateVoiceButton();
+
+    if(!homaVoiceEnabled){
+        stopHomaSpeech();
+        setHomaAIStatus("HOMA səsli cavabları söndürdü.");
+    }else{
+        setHomaAIStatus("HOMA səsli cavabları aktivləşdirdi.");
+    }
+});
+
+document.getElementById("homa-language").addEventListener("change",()=>{
+    if(homaIsListening&&homaRecognition){
+        homaRecognition.stop();
+    }
+
+    stopHomaSpeech();
+    setHomaAIStatus("Danışıq dili dəyişdirildi.");
+});
+
+if("speechSynthesis" in window){
+    window.speechSynthesis.onvoiceschanged=()=>{};
+}
+
+updateVoiceButton();
+
+/* SEND CHAT MESSAGE */
+
 async function sendHomaMessage(event){
     event.preventDefault();
 
@@ -772,6 +953,8 @@ async function sendHomaMessage(event){
 
         setHomaAIStatus("HOMA AI ONLINE — Cavab hazırdır.");
 
+        speakHomaReply(result.reply);
+
     }catch(error){
         console.error("HOMA AI xətası:",error);
         addHomaMessage(
@@ -795,6 +978,7 @@ function clearHomaChat(){
         }catch(error){}
     }
 
+    stopHomaSpeech();
     renderHomaWelcome();
     setHomaAIStatus("Yeni söhbət başladıldı.");
 }
