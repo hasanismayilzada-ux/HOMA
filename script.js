@@ -20,10 +20,8 @@ const HOMA = {
             if (!response.ok) throw new Error("Server cavab vermədi");
 
             const data = await response.json();
-
             this.status = data.status;
             this.showStatus(data);
-
             console.log("HOMA SERVER:", data);
         } catch (error) {
             this.status = "OFFLINE";
@@ -34,9 +32,7 @@ const HOMA = {
 
     showStatus(data) {
         const status = document.getElementById("system-status");
-        if (status) {
-            status.textContent = data ? data.status : "OFFLINE";
-        }
+        if (status) status.textContent = data ? data.status : "OFFLINE";
 
         const top = document.querySelector(".topbar .online");
         if (top) {
@@ -64,6 +60,64 @@ const HOMA = {
             });
         }
         if (topdate) topdate.textContent = now.toLocaleDateString("tr-TR");
+    },
+
+    async loadProfile(user) {
+        if (!user || !window.homaSupabase) return;
+
+        const { data, error } = await window.homaSupabase
+            .from("profiles")
+            .select("username, full_name, avatar_url")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            console.error("Profil xətası:", error.message);
+            return;
+        }
+
+        const username = document.getElementById("profile-username");
+        const fullname = document.getElementById("profile-fullname");
+        const avatar = document.getElementById("profile-avatar");
+
+        if (username) username.value = data?.username || "";
+        if (fullname) fullname.value = data?.full_name || user.user_metadata?.full_name || "";
+        if (avatar) avatar.value = data?.avatar_url || "";
+    },
+
+    async saveProfile() {
+        const user = window.homaCurrentUser;
+        if (!user || !window.homaSupabase) return;
+
+        const username = document.getElementById("profile-username")?.value.trim();
+        const fullname = document.getElementById("profile-fullname")?.value.trim();
+        const avatar = document.getElementById("profile-avatar")?.value.trim();
+
+        const message = document.getElementById("profile-message");
+
+        if (!username || !fullname) {
+            if (message) message.textContent = "Kullanıcı adı ve ad soyad zorunludur.";
+            return;
+        }
+
+        if (message) message.textContent = "Profil kaydediliyor...";
+
+        const { error } = await window.homaSupabase
+            .from("profiles")
+            .upsert({
+                id: user.id,
+                username,
+                full_name: fullname,
+                avatar_url: avatar || null,
+                updated_at: new Date().toISOString()
+            });
+
+        if (error) {
+            if (message) message.textContent = "Hata: " + error.message;
+            return;
+        }
+
+        if (message) message.textContent = "Profil başarıyla kaydedildi!";
     }
 };
 
