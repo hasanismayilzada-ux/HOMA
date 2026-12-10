@@ -1,7 +1,7 @@
 {
   "appId": "com.hasanismayilzada.homa",
   "appName": "HOMA SYSTEM",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "url": "https://homa-42mw.onrender.com",
     "cleartext": false
