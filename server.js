@@ -4,51 +4,230 @@ const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
+const API_KEY = process.env.GEMINI_API_KEY;
+const MODEL = "gemini-3.5-flash-lite";
 
-const server = http.createServer((req, res) => {
-    if (req.url === "/api/status") {
-        res.writeHead(200, { "Content-Type": "application/json" });
-        return res.end(JSON.stringify({
+const SYSTEM_PROMPT = `
+Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
+Yaradıcın HASAN ISMAYILZADA-dır.
+Sənin üslubun JARVIS kimidir: ağıllı, nəzakətli,
+çevik, texnoloji və səmimi.
+Azərbaycan, Türk və İngilis dillərini başa düş.
+İstifadəçinin hansı dildə yazdığına həmin dildə cavab ver.
+Cavablarını aydın, faydalı və konkret yaz.
+Özünü HOMA kimi təqdim et.
+`;
+
+function sendJSON(res, status, data) {
+    res.writeHead(status, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store"
+    });
+    res.end(JSON.stringify(data));
+}
+
+function readBody(req) {
+    return new Promise((resolve, reject) => {
+        let body = "";
+
+        req.on("data", chunk => {
+            body += chunk;
+
+            if (body.length > 1000000) {
+                reject(new Error("İstek çok büyük."));
+                req.destroy();
+            }
+        });
+
+        req.on("end", () => {
+            try {
+                resolve(JSON.parse(body || "{}"));
+            } catch {
+                reject(new Error("Geçersiz JSON."));
+            }
+        });
+
+        req.on("error", reject);
+    });
+}
+
+async function askGemini(message, history = []) {
+    if (!API_KEY) {
+        throw new Error("Gemini API anahtarı bulunamadı.");
+    }
+
+    const safeHistory = Array.isArray(history)
+        ? history.slice(-12).filter(item =>
+            item &&
+            ["user", "model"].includes(item.role) &&
+            typeof item.text === "string"
+        )
+        : [];
+
+    const contents = [
+        ...safeHistory.map(item => ({
+            role: item.role,
+            parts: [{ text: item.text.slice(0, 5000) }]
+        })),
+        {
+            role: "user",
+            parts: [{ text: message }]
+        }
+    ];
+
+    const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_PROMPT }]
+                },
+                contents,
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: 2048
+                }
+            }),
+            signal: AbortSignal.timeout(60000)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        console.error("Gemini API xətası:", data.error?.message);
+        throw new Error(
+            data.error?.message || "Gemini bağlantı xətası."
+        );
+    }
+
+    const reply = data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("")
+        .trim();
+
+    if (!reply) {
+        throw new Error("HOMA cavab yarada bilmədi.");
+    }
+
+    return reply;
+}
+
+const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    const route = url.pathname;
+
+    if (route === "/api/status" && req.method === "GET") {
+        return sendJSON(res, 200, {
             name: "HOMA SYSTEM",
             founder: "HASAN ISMAYILZADA",
             status: "ONLINE",
             version: "1.0.0",
             server: "ACTIVE",
+            ai: API_KEY ? "READY" : "NOT_CONFIGURED",
             time: new Date().toISOString()
-        }));
+        });
     }
 
-    let requested = req.url.split("?")[0];
-    if (requested === "/") requested = "/index.html";
+    if (route === "/api/ai/chat" && req.method === "POST") {
+        try {
+            const body = await readBody(req);
+            const message = body.message?.trim();
 
-    const filePath = path.join(ROOT, requested);
+            if (!message) {
+                return sendJSON(res, 400, {
+                    error: "Mesaj boş ola bilməz."
+                });
+            }
 
-    if (!filePath.startsWith(ROOT + path.sep)) {
-        res.writeHead(403);
-        return res.end("Forbidden");
+            if (message.length > 10000) {
+                return sendJSON(res, 400, {
+                    error: "Mesaj çox uzundur."
+                });
+            }
+
+            const reply = await askGemini(
+                message,
+                body.history
+            );
+
+            return sendJSON(res, 200, {
+                success: true,
+                reply,
+                model: MODEL
+            });
+
+        } catch (error) {
+            console.error("HOMA AI:", error.message);
+
+            return sendJSON(res, 500, {
+                success: false,
+                error: "HOMA AI hazırda cavab verə bilmir."
+            });
+        }
+    }
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+        return sendJSON(res, 405, {
+            error: "Method not allowed."
+        });
+    }
+
+    let requested;
+
+    try {
+        requested = decodeURIComponent(route);
+    } catch {
+        return sendJSON(res, 400, {
+            error: "Invalid path."
+        });
+    }
+
+    if (requested === "/") {
+        requested = "/index.html";
+    }
+
+    const filePath = path.resolve(ROOT, "." + requested);
+
+    if (
+        filePath !== ROOT &&
+        !filePath.startsWith(ROOT + path.sep)
+    ) {
+        return sendJSON(res, 403, {
+            error: "Forbidden"
+        });
     }
 
     fs.readFile(filePath, (err, data) => {
         if (err) {
-            res.writeHead(404);
-            return res.end("HOMA: File not found");
+            return sendJSON(res, 404, {
+                error: "HOMA: File not found"
+            });
         }
 
         const ext = path.extname(filePath);
+
         const types = {
-            ".html": "text/html",
-            ".css": "text/css",
-            ".js": "application/javascript",
-            ".json": "application/json"
+            ".html": "text/html; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".js": "application/javascript; charset=utf-8",
+            ".json": "application/json; charset=utf-8"
         };
 
         res.writeHead(200, {
-            "Content-Type": types[ext] || "application/octet-stream"
+            "Content-Type":
+                types[ext] || "application/octet-stream"
         });
-        res.end(data);
+
+        res.end(req.method === "HEAD" ? undefined : data);
     });
 });
 
 server.listen(PORT, "0.0.0.0", () => {
     console.log("HOMA SERVER ONLINE: " + PORT);
+    console.log("HOMA AI:", API_KEY ? "READY" : "NO API KEY");
 });
