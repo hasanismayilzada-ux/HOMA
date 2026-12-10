@@ -10,7 +10,7 @@ const MODEL = "gemini-3.5-flash-lite";
 const SYSTEM_PROMPT = `
 Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
-Sənin üslubun JARVIS kimidir: ağıllı, nəzakətli,
+Üslubun JARVIS kimidir: ağıllı, nəzakətli,
 çevik, texnoloji və səmimi.
 Azərbaycan, Türk və İngilis dillərini başa düş.
 İstifadəçinin hansı dildə yazdığına həmin dildə cavab ver.
@@ -26,17 +26,21 @@ function sendJSON(res, status, data) {
     res.end(JSON.stringify(data));
 }
 
-function readBody(req) {
+function readBody(req, limit = 12000000) {
     return new Promise((resolve, reject) => {
         let body = "";
+        let size = 0;
 
         req.on("data", chunk => {
-            body += chunk;
+            size += chunk.length;
 
-            if (body.length > 1000000) {
+            if (size > limit) {
                 reject(new Error("İstek çok büyük."));
                 req.destroy();
+                return;
             }
+
+            body += chunk.toString("utf8");
         });
 
         req.on("end", () => {
@@ -100,9 +104,7 @@ async function askGemini(message, history = []) {
 
     if (!response.ok) {
         console.error("Gemini API xətası:", data.error?.message);
-        throw new Error(
-            data.error?.message || "Gemini bağlantı xətası."
-        );
+        throw new Error(data.error?.message || "Gemini bağlantı xətası.");
     }
 
     const reply = data.candidates?.[0]?.content?.parts
@@ -117,8 +119,104 @@ async function askGemini(message, history = []) {
     return reply;
 }
 
+// HOMA SƏS TANIMA SİSTEMİ
+async function transcribeAudio(audio, mimeType) {
+    if (!API_KEY) {
+        throw new Error("Gemini API açarı tapılmadı.");
+    }
+
+    const allowedTypes = [
+        "audio/webm",
+        "audio/webm;codecs=opus",
+        "audio/mp4",
+        "audio/m4a",
+        "audio/x-m4a",
+        "audio/mpeg",
+        "audio/mp3",
+        "audio/aac",
+        "audio/ogg",
+        "audio/wav",
+        "audio/3gpp"
+    ];
+
+    const normalizedType = String(mimeType || "")
+        .toLowerCase()
+        .split(";")[0]
+        .trim();
+
+    if (!allowedTypes.some(type =>
+        type.split(";")[0] === normalizedType
+    )) {
+        throw new Error("Bu audio formatı dəstəklənmir: " + normalizedType);
+    }
+
+    if (
+        typeof audio !== "string" ||
+        !audio.length ||
+        audio.length > 8000000 ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(audio)
+    ) {
+        throw new Error("Audio məlumatı yanlışdır və ya çox böyükdür.");
+    }
+
+    const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                contents: [{
+                    role: "user",
+                    parts: [
+                        {
+                            text: `
+Bu audio yazısında deyilənləri olduğu kimi mətnə çevir.
+Azərbaycan, Türk və ya İngilis dilini avtomatik müəyyən et.
+Danışanın dilini dəyişmə və tərcümə etmə.
+Yalnız eşitdiyin danışığın mətnini qaytar.
+Əgər danışıq eşidilmirsə, boş mətn qaytar.
+`
+                        },
+                        {
+                            inlineData: {
+                                mimeType: normalizedType,
+                                data: audio
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    temperature: 0.1,
+                    maxOutputTokens: 1024
+                }
+            }),
+            signal: AbortSignal.timeout(60000)
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        console.error("Gemini audio xətası:", data.error?.message);
+        throw new Error(data.error?.message || "Audio tanınmadı.");
+    }
+
+    const transcript = data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("")
+        .trim();
+
+    return transcript || "";
+}
+
 const server = http.createServer(async (req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+    const url = new URL(
+        req.url,
+        `http://${req.headers.host || "localhost"}`
+    );
+
     const route = url.pathname;
 
     if (route === "/api/status" && req.method === "GET") {
@@ -126,13 +224,15 @@ const server = http.createServer(async (req, res) => {
             name: "HOMA SYSTEM",
             founder: "HASAN ISMAYILZADA",
             status: "ONLINE",
-            version: "1.0.0",
+            version: "1.1.0",
             server: "ACTIVE",
             ai: API_KEY ? "READY" : "NOT_CONFIGURED",
+            voice: API_KEY ? "READY" : "NOT_CONFIGURED",
             time: new Date().toISOString()
         });
     }
 
+    // MƏTN CHAT
     if (route === "/api/ai/chat" && req.method === "POST") {
         try {
             const body = await readBody(req);
@@ -150,10 +250,7 @@ const server = http.createServer(async (req, res) => {
                 });
             }
 
-            const reply = await askGemini(
-                message,
-                body.history
-            );
+            const reply = await askGemini(message, body.history);
 
             return sendJSON(res, 200, {
                 success: true,
@@ -167,6 +264,33 @@ const server = http.createServer(async (req, res) => {
             return sendJSON(res, 500, {
                 success: false,
                 error: "HOMA AI hazırda cavab verə bilmir."
+            });
+        }
+    }
+
+    // SƏSİ MƏTNƏ ÇEVİRMƏ
+    if (route === "/api/ai/transcribe" && req.method === "POST") {
+        try {
+            const body = await readBody(req);
+
+            const transcript = await transcribeAudio(
+                body.audio,
+                body.mimeType
+            );
+
+            return sendJSON(res, 200, {
+                success: true,
+                transcript,
+                language: "auto",
+                model: MODEL
+            });
+
+        } catch (error) {
+            console.error("HOMA VOICE:", error.message);
+
+            return sendJSON(res, 500, {
+                success: false,
+                error: error.message || "Səs tanınmadı."
             });
         }
     }
@@ -230,4 +354,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, "0.0.0.0", () => {
     console.log("HOMA SERVER ONLINE: " + PORT);
     console.log("HOMA AI:", API_KEY ? "READY" : "NO API KEY");
+    console.log("HOMA VOICE:", API_KEY ? "READY" : "NO API KEY");
 });
