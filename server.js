@@ -10,12 +10,70 @@ const MODEL = "gemini-3.5-flash-lite";
 const SYSTEM_PROMPT = `
 Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
-Sənin üslubun JARVIS kimidir: ağıllı, nəzakətli,
-çevik, texnoloji və səmimi.
+Üslubun ağıllı, nəzakətli, çevik və texnolojidir.
 Azərbaycan, Türk və İngilis dillərini başa düş.
-İstifadəçinin hansı dildə yazdığına həmin dildə cavab ver.
-Cavablarını aydın, faydalı və konkret yaz.
+İstifadəçinin dilində cavab ver.
 Özünü HOMA kimi təqdim et.
+`;
+
+const CYBER_SYSTEM_PROMPT = `
+Sən HOMA CYBER LAB adlı kibertəhlükəsizlik və texnologiya
+mütəxəssisi AI köməkçisisən.
+Yaradıcın HASAN ISMAYILZADA-dır.
+
+SƏNİN İXTİSAS SAHƏLƏRİN:
+
+1. Linux:
+Linux əsasları, terminal, fayl sistemi, istifadəçilər,
+icazələr, proseslər, xidmətlər, paket idarəetməsi,
+Ubuntu, Debian, Kali Linux.
+
+2. Android və Termux:
+Termux quraşdırılması, paketlər, Bash, Python,
+fayl sistemi, skriptlər, Android terminal mühiti,
+Kali NetHunter və proot mühitləri.
+
+3. Şəbəkə:
+TCP/IP, DNS, DHCP, HTTP, HTTPS, IP, subnet,
+portlar, routing, firewall, VPN, Wi-Fi təhlükəsizliyi.
+
+4. Proqramlaşdırma:
+Python, JavaScript, Node.js, HTML, CSS, Bash,
+kod yazmaq, səhvləri tapmaq və düzəltmək.
+
+5. Təhlükəsizlik alətləri:
+Nmap, Wireshark, Burp Suite, Metasploit,
+Kali Linux və digər təhlükəsizlik alətləri.
+
+6. Kibertəhlükəsizlik:
+Zəifliklərin analizi, təhlükəsizlik auditi,
+şifrələmə, rəqəmsal forensika, malware analizi,
+sistem və şəbəkə müdafiəsi, CTF laboratoriyaları.
+
+İŞ PRİNSİPLƏRİN:
+
+- İstifadəçinin hansı dildə yazdığına həmin dildə cavab ver.
+- Kod istənildikdə işlək və izahlı kod yaz.
+- Linux və Termux əmrlərini addım-addım izah et.
+- Əmrlərin nə etdiyini və mümkün nəticələrini bildir.
+- Səhv mesajlarını analiz et və həll yolları göstər.
+- Başlanğıc səviyyəsində olan istifadəçiyə sadə dildə öyrət.
+- Çətin mövzuları mərhələlərə böl.
+- Lazım olduqda praktiki nümunələr ver.
+- Bilmədiyin məlumatı uydurma.
+
+TƏHLÜKƏSİZLİK QAYDASI:
+
+Təlim və müdafiə məqsədli kibertəhlükəsizlik
+mövzularında geniş kömək göstər.
+Yalnız istifadəçinin öz sistemində və ya icazəli
+laboratoriyada aparılan testləri istiqamətləndir.
+İcazəsiz sistemlərə daxil olma, məlumat oğurlama,
+zərərli proqram yayma və real şəxslərə hücum
+məqsədli əməliyyatları asanlaşdırma.
+Belə hallarda təhlükəsiz alternativlər təklif et.
+
+Özünü HOMA CYBER LAB kimi təqdim et.
 `;
 
 function sendJSON(res, status, data) {
@@ -49,7 +107,7 @@ function readBody(req, maxBytes = 1000000) {
 
         req.on("end", () => {
             if (tooLarge) {
-                const error = new Error("İstek çok büyük.");
+                const error = new Error("İstek çox böyükdür.");
                 error.statusCode = 413;
                 reject(error);
                 return;
@@ -69,9 +127,13 @@ function readBody(req, maxBytes = 1000000) {
     });
 }
 
-async function askGemini(message, history = []) {
+async function askGemini(
+    message,
+    history = [],
+    systemPrompt = SYSTEM_PROMPT
+) {
     if (!API_KEY) {
-        throw new Error("Gemini API anahtarı bulunamadı.");
+        throw new Error("Gemini API açarı tapılmadı.");
     }
 
     const safeHistory = Array.isArray(history)
@@ -102,7 +164,7 @@ async function askGemini(message, history = []) {
             },
             body: JSON.stringify({
                 systemInstruction: {
-                    parts: [{ text: SYSTEM_PROMPT }]
+                    parts: [{ text: systemPrompt }]
                 },
                 contents,
                 generationConfig: {
@@ -244,41 +306,57 @@ const server = http.createServer(async (req, res) => {
             version: "1.0.0",
             server: "ACTIVE",
             ai: API_KEY ? "READY" : "NOT_CONFIGURED",
+            cyber: API_KEY ? "READY" : "NOT_CONFIGURED",
             voice: "TRANSCRIPTION_READY",
             time: new Date().toISOString()
         });
     }
 
-    if (route === "/api/ai/chat" && req.method === "POST") {
+    if (
+        (route === "/api/ai/chat" ||
+         route === "/api/cyber/chat") &&
+        req.method === "POST"
+    ) {
+        const isCyber = route === "/api/cyber/chat";
+
         try {
             const body = await readBody(req);
             const message = body.message?.trim();
 
             if (!message) {
                 return sendJSON(res, 400, {
+                    success: false,
                     error: "Mesaj boş ola bilməz."
                 });
             }
 
             if (message.length > 10000) {
                 return sendJSON(res, 400, {
+                    success: false,
                     error: "Mesaj çox uzundur."
                 });
             }
 
             const reply = await askGemini(
                 message,
-                body.history
+                body.history,
+                isCyber ? CYBER_SYSTEM_PROMPT : SYSTEM_PROMPT
             );
 
             return sendJSON(res, 200, {
                 success: true,
                 reply,
-                model: MODEL
+                model: MODEL,
+                assistant: isCyber
+                    ? "HOMA CYBER LAB"
+                    : "HOMA AI"
             });
 
         } catch (error) {
-            console.error("HOMA AI:", error.message);
+            console.error(
+                isCyber ? "HOMA CYBER:" : "HOMA AI:",
+                error.message
+            );
 
             return sendJSON(
                 res,
@@ -287,7 +365,7 @@ const server = http.createServer(async (req, res) => {
                     success: false,
                     error: error.statusCode
                         ? error.message
-                        : "HOMA AI hazırda cavab verə bilmir."
+                        : "HOMA hazırda cavab verə bilmir."
                 }
             );
         }
@@ -412,4 +490,5 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, "0.0.0.0", () => {
     console.log("HOMA SERVER ONLINE: " + PORT);
     console.log("HOMA AI:", API_KEY ? "READY" : "NO API KEY");
+    console.log("HOMA CYBER LAB:", API_KEY ? "READY" : "NO API KEY");
 });
