@@ -859,6 +859,10 @@ async function startHomaListening(){
 
         homaMediaRecorder.onerror=()=>{
             setHomaAIStatus("Audio yazma zamanı xəta baş verdi.",true);
+            if(homaAudioStream){
+                homaAudioStream.getTracks().forEach(track=>track.stop());
+                homaAudioStream=null;
+            }
             resetHomaMicButton();
         };
 
@@ -966,7 +970,8 @@ async function transcribeHomaAudio(audioBlob){
             },
             body:JSON.stringify({
                 audio:audioBase64,
-                mimeType:audioBlob.type || "audio/mp4"
+                mimeType:audioBlob.type || "audio/mp4",
+                language:getHomaLanguage()
             })
         });
 
@@ -985,8 +990,7 @@ async function transcribeHomaAudio(audioBlob){
         const transcript=(result.transcript || "").trim();
 
         if(!transcript){
-            setHomaAIStatus("Danışıq aşkar edilmədi. Bir az daha aydın danış və yenidən yoxla.",true);
-            return;
+            throw new Error("Danışıq aşkar edilmədi.");
         }
 
         input.value=transcript;
