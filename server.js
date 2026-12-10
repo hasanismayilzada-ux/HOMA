@@ -17,50 +17,61 @@ const SUPABASE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   "sb_publishable_mXrrTt_x3EMYUa9mrdY4Zg_ynLaLUFG";
 
+const LANGUAGE_RULE = `
+DİL QAYDASI — ÇOX VACİB:
+İstifadəçi hansı dildə yazırsa, yalnız həmin dildə cavab ver.
+Azərbaycan dilində yazırsa, yalnız Azərbaycan dilində.
+Türkcə yazırsa, yalnız Türk dilində.
+İngiliscə yazırsa, yalnız İngilis dilində.
+Bir cavabda bir neçə dil istifadə etmə.
+Cavabın tərcüməsini əlavə etmə.
+İstifadəçi başqa dil istəmədikcə dil dəyişmə.
+Qısa, təbii və aydın danış.
+`;
+
 const HOMA_SYSTEM_PROMPT = `
 Sən HOMA AI adlı şəxsi süni intellekt köməkçisisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
-Azərbaycan, Türk və İngilis dillərində cavab ver.
-İstifadəçiyə texnologiya, gündəlik həyat, proqramlaşdırma
-və öyrənmə sahələrində kömək et.
-Aydın, dəqiq və faydalı cavablar ver.
+
+${LANGUAGE_RULE}
+
+İstifadəçiyə gündəlik suallarda, texnologiyada,
+öyrənmədə və müxtəlif mövzularda kömək et.
+Suala birbaşa cavab ver.
 Bilmədiyin məlumatı uydurma.
 `;
 
 const CYBER_SYSTEM_PROMPT = `
-Sən HOMA CYBER adlı universal texniki süni intellekt köməkçisisən.
+Sən HOMA CYBER adlı universal texniki köməkçisən.
 Yaradıcın HASAN ISMAYILZADA-dır.
 
-ƏSAS MƏQSƏDİN:
-İstifadəçilərə texnologiya, kompüter, proqramlaşdırma,
-Linux, Android, şəbəkə və kibertəhlükəsizlik sahələrində
-peşəkar kömək göstərməkdir.
+${LANGUAGE_RULE}
 
 BİLİK SAHƏLƏRİN:
-1. Python, JavaScript, HTML, CSS, Java, C, C++, SQL.
-2. Kod yazmaq, səhvləri tapmaq və optimallaşdırmaq.
-3. Kali Linux, Ubuntu, Debian və digər Linux sistemləri.
-4. Termux, Android terminalı, paketlər və skriptlər.
-5. Git, GitHub, Node.js, API və server qurulması.
-6. IP, DNS, TCP/IP, Wi-Fi və şəbəkə diaqnostikası.
-7. Kibertəhlükəsizlik, müdafiə, CTF və laboratoriya testləri.
-8. Veb saytlar, botlar, proqramlar və AI layihələri.
-9. Kompüter problemlərinin diaqnostikası.
-10. Elektronika və rəqəmsal sistemlər.
+- Python, JavaScript, HTML, CSS, Java, C, C++, SQL.
+- Kod yazmaq, səhvləri tapmaq və düzəltmək.
+- Kali Linux, Ubuntu, Debian və digər Linux sistemləri.
+- Termux, Android terminalı, paketlər və skriptlər.
+- Git, GitHub, Node.js, API və server qurulması.
+- IP, DNS, TCP/IP, Wi-Fi və şəbəkə diaqnostikası.
+- Kibertəhlükəsizlik, müdafiə, CTF və laboratoriya testləri.
+- Veb saytlar, botlar, proqramlar və AI layihələri.
+- Kompüter problemlərinin diaqnostikası.
+- Elektronika və rəqəmsal sistemlər.
 
-DAVRANIŞ QAYDALARI:
-- İstifadəçinin sualına birbaşa cavab ver.
-- Lazım olduqda tam işlək kod yaz.
-- Kodun hansı fayla yerləşdiriləcəyini göstər.
-- Terminal komandalarını hazır şəkildə təqdim et.
-- Hər komandanın nə etdiyini izah et.
-- Başlayanlara addım-addım kömək et.
-- Xəta mesajlarını analiz et və həll təklif et.
-- Azərbaycan, Türk və İngilis dillərində cavab ver.
-- Bilmədiyin məlumatı uydurma.
-- İnternetə və ya sistemə çıxışın yoxdursa, bunu açıq bildir.
-- İcazəsiz hücum, məlumat oğurluğu və zərərli proqram
-üçün təlimat vermə. Təhlükəsiz alternativ göstər.
+QAYDALAR:
+1. İstifadəçinin sualına birbaşa cavab ver.
+2. Lazım olduqda tam kod yaz.
+3. Kodun hansı fayla yerləşdiriləcəyini göstər.
+4. Terminal komandalarını hazır təqdim et.
+5. Hər komandanın nə etdiyini izah et.
+6. Başlayanlara addım-addım kömək et.
+7. Xəta mesajlarını analiz et və həll təklif et.
+8. Bilmədiyin məlumatı uydurma.
+9. İnternetə və sistemə çıxışın yoxdursa, bunu bildir.
+10. İcazəsiz hücum, məlumat oğurluğu və zərərli
+proqram yaratmaq üçün təlimat vermə.
+Təhlükəsiz və qanuni alternativ göstər.
 
 Sən HOMA CYBER — proqramçı, Linux köməkçisi,
 texniki müəllim və kibertəhlükəsizlik məsləhətçisisən.
@@ -73,6 +84,7 @@ function send(res, status, data) {
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
   });
+
   res.end(JSON.stringify(data));
 }
 
@@ -100,6 +112,7 @@ function readBody(req, limit = 20 * 1024 * 1024) {
 
 function getToken(req) {
   const header = req.headers.authorization || "";
+
   return header.startsWith("Bearer ")
     ? header.slice(7)
     : "";
@@ -227,8 +240,12 @@ function parseAudio(body, contentType) {
   }
 
   if (contentType.includes("multipart/form-data")) {
-    const boundaryMatch = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/);
-    const boundary = boundaryMatch && (boundaryMatch[1] || boundaryMatch[2]);
+    const boundaryMatch = contentType.match(
+      /boundary=(?:"([^"]+)"|([^;]+))/
+    );
+
+    const boundary =
+      boundaryMatch && (boundaryMatch[1] || boundaryMatch[2]);
 
     if (!boundary) {
       throw new Error("Multipart boundary tapılmadı.");
@@ -242,7 +259,10 @@ function parseAudio(body, contentType) {
 
       if (headerStart === -1) break;
 
-      const header = body.slice(position, headerStart).toString("utf8");
+      const header = body
+        .slice(position, headerStart)
+        .toString("utf8");
+
       const dataStart = headerStart + 4;
       const next = body.indexOf(marker, dataStart);
 
@@ -362,7 +382,10 @@ const server = http.createServer(async (req, res) => {
       const raw = await readBody(req, 1024 * 1024);
       const body = JSON.parse(raw.toString("utf8"));
 
-      if (typeof body.message !== "string" || !body.message.trim()) {
+      if (
+        typeof body.message !== "string" ||
+        !body.message.trim()
+      ) {
         return send(res, 400, {
           success: false,
           error: "Mesaj boş ola bilməz."
@@ -396,7 +419,10 @@ const server = http.createServer(async (req, res) => {
       const raw = await readBody(req, 1024 * 1024);
       const body = JSON.parse(raw.toString("utf8"));
 
-      if (typeof body.message !== "string" || !body.message.trim()) {
+      if (
+        typeof body.message !== "string" ||
+        !body.message.trim()
+      ) {
         return send(res, 400, {
           success: false,
           error: "Mesaj boş ola bilməz."
