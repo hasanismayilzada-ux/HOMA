@@ -110,11 +110,22 @@ const HOMA = {
             return;
         }
 
-        const username = document.getElementById("profile-username")?.value.trim();
-        const fullname = document.getElementById("profile-fullname")?.value.trim();
+        const usernameInput = document.getElementById("profile-username");
+        const fullnameInput = document.getElementById("profile-fullname");
+
+        const username = usernameInput?.value.trim().toLowerCase();
+        const fullname = fullnameInput?.value.trim();
 
         if (!username || !fullname) {
             this.profileMessage("Kullanıcı adı ve ad soyad zorunludur.", true);
+            return;
+        }
+
+        if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+            this.profileMessage(
+                "Kullanıcı adı 3-20 karakter olmalı. Yalnızca İngilizce harf, rakam ve _ kullan.",
+                true
+            );
             return;
         }
 
@@ -130,18 +141,31 @@ const HOMA = {
                     updated_at: new Date().toISOString()
                 });
 
-            if (error) throw error;
+            if (error) {
+                if (error.code === "23505") {
+                    this.profileMessage(
+                        "Bu kullanıcı adı zaten kullanılıyor. Başka bir ad seç.",
+                        true
+                    );
+                    return;
+                }
+
+                throw error;
+            }
 
             const { error: metadataError } = await client.auth.updateUser({
                 data: { full_name: fullname }
             });
 
-            if (metadataError) console.warn("Hesap adı güncellenemedi:", metadataError.message);
+            if (metadataError) {
+                console.warn("Hesap adı güncellenemedi:", metadataError.message);
+            }
 
             const nameDisplay = document.getElementById("user-name");
             if (nameDisplay) nameDisplay.textContent = fullname;
 
             this.profileMessage("Profil başarıyla kaydedildi!");
+
         } catch (error) {
             this.profileMessage("Hata: " + error.message, true);
         }
