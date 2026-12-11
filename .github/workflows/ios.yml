@@ -1,75 +1,46 @@
-name: HOMA AI iOS Build
+name: HOMA iOS Build
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
-      - 'www/**'
-      - '.github/workflows/ios.yml'
 
 jobs:
   build:
     runs-on: macos-latest
 
     steps:
-      - name: Checkout HOMA
+      - name: Get HOMA source
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Check Xcode
-        run: xcodebuild -version
-
       - name: Install dependencies
         run: npm install
 
-      - name: Install Capacitor iOS
-        run: npm install @capacitor/ios@7
+      - name: Create web directory
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
 
       - name: Add iOS platform
         run: npx cap add ios
 
-      - name: Sync Capacitor
+      - name: Sync iOS
         run: npx cap sync ios
 
-      - name: Install CocoaPods
+      - name: Build iOS
         run: |
-          cd ios/App
-          pod install
+          xcodebuild -project ios/App/App.xcodeproj \
+          -scheme App \
+          -sdk iphoneos \
+          -configuration Release \
+          CODE_SIGNING_ALLOWED=NO \
+          build
 
-      - name: Build HOMA iOS
-        run: |
-          if [ -d ios/App/App.xcworkspace ]; then
-            xcodebuild \
-              -workspace ios/App/App.xcworkspace \
-              -scheme App \
-              -configuration Release \
-              -sdk iphoneos \
-              -destination 'generic/platform=iOS' \
-              -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-          else
-            xcodebuild \
-              -project ios/App/App.xcodeproj \
-              -scheme App \
-              -configuration Release \
-              -sdk iphoneos \
-              -destination 'generic/platform=iOS' \
-              -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
-              build
-          fi
-
-      - name: Upload HOMA iOS Build
+      - name: Save iOS build
         uses: actions/upload-artifact@v4
         with:
           name: HOMA-iOS-Build
-          path: build/Build/Products/Release-iphoneos/App.app
-          if-no-files-found: error
+          path: ios/App/build/
