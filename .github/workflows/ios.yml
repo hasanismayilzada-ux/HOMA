@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'capacitor.config.json'
       - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
       - 'www/**'
       - '.github/workflows/ios.yml'
 
@@ -22,7 +23,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Setup Xcode
+      - name: Check Xcode
         run: xcodebuild -version
 
       - name: Install dependencies
@@ -34,20 +35,37 @@ jobs:
       - name: Add iOS platform
         run: npx cap add ios
 
-      - name: Sync HOMA
+      - name: Sync Capacitor
         run: npx cap sync ios
 
-      - name: Build iOS application
+      - name: Install CocoaPods
         run: |
-          xcodebuild \
-            -project ios/App/App.xcodeproj \
-            -scheme App \
-            -sdk iphoneos \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build
+          cd ios/App
+          pod install
+
+      - name: Build HOMA iOS
+        run: |
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+          fi
 
       - name: Upload HOMA iOS Build
         uses: actions/upload-artifact@v4
