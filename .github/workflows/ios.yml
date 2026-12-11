@@ -8,7 +8,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - name: Get HOMA source
+      - name: Checkout HOMA
         uses: actions/checkout@v4
 
       - name: Setup Node
@@ -17,30 +17,44 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          npm install
+          npm install --save-dev @capacitor/assets
 
-      - name: Create web directory
+      - name: Prepare HOMA icon
+        run: |
+          mkdir -p assets
+          cp homo-icon.png assets/icon.png
+
+      - name: Prepare web files
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cp index.html www/
+          cp script.js www/ || true
+          cp style.css www/ || true
 
-      - name: Add iOS platform
+      - name: Create iOS project
         run: npx cap add ios
+
+      - name: Generate iOS icons
+        run: npx capacitor-assets generate --ios
 
       - name: Sync iOS
         run: npx cap sync ios
 
-      - name: Build iOS
+      - name: Build HOMA
         run: |
-          xcodebuild -project ios/App/App.xcodeproj \
-          -scheme App \
-          -sdk iphoneos \
-          -configuration Release \
-          CODE_SIGNING_ALLOWED=NO \
-          build
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Save iOS build
+      - name: Upload HOMA
         uses: actions/upload-artifact@v4
         with:
-          name: HOMA-iOS-Build
-          path: ios/App/build/
+          name: HOMA-iOS
+          path: build/Build/Products/Release-iphoneos/
