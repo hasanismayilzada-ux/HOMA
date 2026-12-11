@@ -5,13 +5,16 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "echo HOMA BUILD READY"
+    "build": "echo HOMA BUILD READY",
+    "ios:add": "cap add ios",
+    "ios:sync": "cap sync ios"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
   },
   "engines": {
     "node": ">=18"
